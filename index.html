@@ -1023,6 +1023,8 @@ function mismatch(lang,code){
     bash:/(?:^#!\/bin\/bash|^#!\/usr\/bin\/env\s+bash|\becho\s+|\bread\s+\w*)/im,
     sql:/(?:^|\n)\s*(?:SELECT|INSERT|UPDATE|DELETE|CREATE|ALTER|DROP|WITH)\b/i
   };
+  // JavaScript syntax is a valid subset of TypeScript, so do not reject it as a language mismatch.
+  if(lang==='typescript' && tests.javascript.test(l)) return null;
   if(tests[lang] && tests[lang].test(l)) return null;
   const order=['cpp','java','python','javascript','typescript','c','go','kotlin','swift','ruby','php','perl','bash','sql','html','css'];
   for(const candidate of order){
@@ -1144,4 +1146,3 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)warmBacken
 </script>
 </body>
 </html>
-
