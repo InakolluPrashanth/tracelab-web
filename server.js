@@ -9,6 +9,12 @@ const FRONTEND_ORIGINS = new Set(
   (process.env.FRONTEND_ORIGINS || process.env.FRONTEND_ORIGIN || 'https://tracelab-web.pages.dev,https://tracelab-free.netlify.app,https://tracelabcompiler.netlify.app')
     .split(',').map(s => s.trim()).filter(Boolean)
 );
+function isAllowedFrontendOrigin(origin) {
+  if (FRONTEND_ORIGINS.has(origin)) return true;
+  // Cloudflare Pages branch previews use a project-scoped subdomain. Match only
+  // HTTPS hosts under this exact project so unrelated *.pages.dev sites stay blocked.
+  return /^https:\/\/[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.tracelab-web\.pages\.dev$/i.test(origin);
+}
 
 app.set('trust proxy', 1);
 app.use((req, res, next) => {
@@ -19,7 +25,7 @@ app.use((req, res, next) => {
 });
 app.use((req, res, next) => {
   const origin = req.headers.origin;
-  if (origin && FRONTEND_ORIGINS.has(origin)) {
+  if (origin && isAllowedFrontendOrigin(origin)) {
     res.setHeader('Access-Control-Allow-Origin', origin);
     res.setHeader('Vary', 'Origin');
   }
@@ -135,7 +141,7 @@ function compilerPreferenceScore(language, name) {
   return score === -1 ? patterns.length + 10 : score;
 }
 
-async function selectWandboxCompiler(language) {
+async function listWandboxCompilers(language) {
   const wantedLanguage = WANDBOX_LANGUAGES[language];
   if (!wantedLanguage) {
     const error = new Error(`Wandbox is not configured for ${language}.`);
@@ -159,15 +165,16 @@ async function selectWandboxCompiler(language) {
     if (aHead !== bHead) return aHead ? 1 : -1;
     return a.name.localeCompare(b.name);
   });
-  return candidates[0];
+  return candidates;
 }
 
-async function executeOnWandbox(language, code, stdin) {
-  // Wandbox compiles Java from prog.java and launches the prog class. Rename
-  // the class that owns main so ordinary submissions such as `public class
-  // Core` work without requiring users to know Wandbox's internal filename.
-  if (language === 'java') code = normalizeJavaEntryClass(code);
-  const compiler = await selectWandboxCompiler(language);
+function isWandboxRunnerUnavailable(data) {
+  const diagnostic = [data?.compiler_message, data?.compiler_output, data?.compiler_error]
+    .filter(Boolean).join('\n');
+  return /catatonit:\d+\).*failed to exec pid1: No such file or directory/i.test(diagnostic);
+}
+
+async function compileWithWandbox(compiler, code, stdin) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 45000);
   try {
@@ -199,6 +206,21 @@ async function executeOnWandbox(language, code, stdin) {
   } finally {
     clearTimeout(timer);
   }
+}
+
+async function executeOnWandbox(language, code, stdin) {
+  // Wandbox compiles Java from prog.java and launches the prog class. Rename
+  // the class that owns main so ordinary submissions such as `public class
+  // Core` work without requiring users to know Wandbox's internal filename.
+  if (language === 'java') code = normalizeJavaEntryClass(code);
+  const compilers = await listWandboxCompilers(language);
+  const candidates = language === 'swift' ? compilers : compilers.slice(0, 1);
+  let lastResult;
+  for (const compiler of candidates) {
+    lastResult = await compileWithWandbox(compiler, code, stdin);
+    if (!isWandboxRunnerUnavailable(lastResult.data)) return lastResult;
+  }
+  return lastResult;
 }
 
 function maskJavaNonCode(source) {
@@ -338,7 +360,7 @@ app.post('/api/execute', async (req, res) => {
     const status = data.status == null ? null : String(data.status);
     const signal = data.signal ? String(data.signal) : '';
     const compileMessage = compilerMessage || [compilerOutput, compilerError].filter(Boolean).join('\n');
-    if (/catatonit:\d+\).*failed to exec pid1: No such file or directory/i.test(compileMessage)) {
+    if (isWandboxRunnerUnavailable(data)) {
       return res.json({
         ok: false,
         output: `${SUPPORTED[language].name} is temporarily unavailable on Wandbox. Its runner could not start, so your code and input were not executed. Please try again later or choose another language.`,
