@@ -7,6 +7,7 @@ const originalFetch = global.fetch;
 let server;
 let baseUrl;
 let compileRequest;
+const compileRequests = [];
 let requestId = 0;
 let compilerListRequests = 0;
 
@@ -26,6 +27,7 @@ global.fetch = async (url, options = {}) => {
       { name: 'openjdk-head', language: 'Java' },
       { name: 'go-head', language: 'Go' },
       { name: 'swift-head', language: 'Swift' },
+      { name: 'swift-5.9', language: 'Swift' },
       { name: 'ruby-head', language: 'Ruby' },
       { name: 'php-head', language: 'PHP' },
       { name: 'perl-head', language: 'Perl' },
@@ -35,10 +37,12 @@ global.fetch = async (url, options = {}) => {
   }
   if (address.endsWith('/compile.json')) {
     compileRequest = JSON.parse(options.body);
+    compileRequests.push(compileRequest);
     if (compileRequest.code.includes('provider-error')) {
       return jsonResponse({ message: 'Wandbox maintenance window' }, 503);
     }
-    if (compileRequest.code.includes('swift-runner-unavailable')) {
+    if (compileRequest.code.includes('swift-runner-unavailable') &&
+        (compileRequest.compiler === 'swift-head' || compileRequest.code.includes('all-runners'))) {
       return jsonResponse({ status: '1', compiler_error: 'ERROR (catatonit:2): failed to exec pid1: No such file or directory' });
     }
     if (compileRequest.code.includes('syntaxerror')) {
@@ -73,6 +77,13 @@ async function request(path, body, method = 'POST') {
   return { response, data: await response.json() };
 }
 
+async function requestWithOrigin(path, origin, method = 'GET') {
+  requestId += 1;
+  const headers = { Origin: origin, 'X-Forwarded-For': `198.51.100.${requestId}` };
+  if (method === 'OPTIONS') headers['Access-Control-Request-Method'] = 'POST';
+  return fetch(baseUrl + path, { method, headers });
+}
+
 test('serves the IDE without AI controls or AI health metadata', async () => {
   const page = await fetch(baseUrl + '/');
   assert.equal(page.status, 200);
@@ -99,6 +110,33 @@ test('serves search metadata, structured app details, and crawler files', async 
   const sitemap = await fetch(baseUrl + '/sitemap.xml');
   assert.equal(sitemap.status, 200);
   assert.match(await sitemap.text(), /https:\/\/tracelab-web\.pages\.dev\//);
+});
+
+test('allows the production site and only project-owned Cloudflare preview origins', async () => {
+  const allowedOrigins = [
+    'https://tracelab-web.pages.dev',
+    'https://preview-branch.tracelab-web.pages.dev'
+  ];
+  for (const origin of allowedOrigins) {
+    const response = await requestWithOrigin('/api/health', origin);
+    assert.equal(response.headers.get('access-control-allow-origin'), origin);
+  }
+
+  const preflight = await requestWithOrigin('/api/execute', allowedOrigins[1], 'OPTIONS');
+  assert.equal(preflight.status, 204);
+  assert.equal(preflight.headers.get('access-control-allow-origin'), allowedOrigins[1]);
+  assert.match(preflight.headers.get('access-control-allow-methods'), /POST/);
+
+  const deniedOrigins = [
+    'http://preview-branch.tracelab-web.pages.dev',
+    'https://tracelab-web.pages.dev.attacker.test',
+    'https://another-project.pages.dev',
+    'https://preview-branch.tracelab-web.pages.dev.evil.com'
+  ];
+  for (const origin of deniedOrigins) {
+    const response = await requestWithOrigin('/api/health', origin);
+    assert.equal(response.headers.get('access-control-allow-origin'), null, `${origin} must stay blocked`);
+  }
 });
 
 test('rejects invalid execution requests clearly', async () => {
@@ -158,21 +196,31 @@ test('forwards multiline input unchanged for every hosted runtime', async () => 
   }
 });
 
-test('returns a retryable provider error when Wandbox is unavailable', async () => {
-  const result = await request('/api/execute', { language: 'c', code: 'provider-error' });
-  assert.equal(result.response.status, 502);
-  assert.match(result.data.error, /Wandbox maintenance window/);
-  assert.equal(result.data.retryable, true);
+test('tries another Swift compiler if the preferred runner cannot start', async () => {
+  const start = compileRequests.length;
+  const result = await request('/api/execute', { language: 'swift', code: 'swift-runner-unavailable-fallback', stdin: 'TraceLab' });
+  assert.equal(result.response.status, 200);
+  assert.equal(result.data.ok, true);
+  assert.deepEqual(compileRequests.slice(start).map(item => item.compiler), ['swift-head', 'swift-5.9']);
 });
 
-test('reports Wandbox container startup failures as a provider outage', async () => {
-  const result = await request('/api/execute', { language: 'swift', code: 'swift-runner-unavailable', stdin: 'TraceLab' });
+test('reports a provider outage when every Swift runner fails to start', async () => {
+  const start = compileRequests.length;
+  const result = await request('/api/execute', { language: 'swift', code: 'swift-runner-unavailable-all-runners', stdin: 'TraceLab' });
   assert.equal(result.response.status, 200);
   assert.equal(result.data.ok, false);
   assert.equal(result.data.errorCode, 'provider_runner_unavailable');
   assert.equal(result.data.retryable, true);
   assert.match(result.data.output, /Swift is temporarily unavailable on Wandbox/);
   assert.match(result.data.output, /code and input were not executed/);
+  assert.deepEqual(compileRequests.slice(start).map(item => item.compiler), ['swift-head', 'swift-5.9']);
+});
+
+test('returns a retryable provider error when Wandbox is unavailable', async () => {
+  const result = await request('/api/execute', { language: 'c', code: 'provider-error' });
+  assert.equal(result.response.status, 502);
+  assert.match(result.data.error, /Wandbox maintenance window/);
+  assert.equal(result.data.retryable, true);
 });
 
 test('returns compiler diagnostics instead of disguising compile errors as success', async () => {
