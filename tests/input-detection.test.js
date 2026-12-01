@@ -26,6 +26,20 @@ assert.notEqual(outputEnd, -1, 'compiler output formatter should have a stable b
 const outputContext = { extractPromptTexts: () => ['Enter 5 integers:'] };
 vm.runInNewContext(`${html.slice(outputStart, outputEnd)}\nglobalThis.cleanCompilerOutput=cleanOutput;`, outputContext);
 
+const mismatchStart = html.indexOf('function mismatch(');
+const mismatchEnd = html.indexOf('function detectLanguageFromCode(', mismatchStart);
+assert.notEqual(mismatchStart, -1, 'language mismatch detector should exist');
+assert.notEqual(mismatchEnd, -1, 'language mismatch detector should have a stable boundary');
+const mismatchContext = { LABELS: { c: 'C', javascript: 'JavaScript', typescript: 'TypeScript' } };
+vm.runInNewContext(`${html.slice(mismatchStart, mismatchEnd)}\nglobalThis.detectLanguageMismatch=mismatch;`, mismatchContext);
+
+test('accepts JavaScript-compatible code when TypeScript is selected', () => {
+  assert.equal(mismatchContext.detectLanguageMismatch('typescript', 'console.log("TS_PASS");'), null);
+  assert.equal(mismatchContext.detectLanguageMismatch('typescript', 'const message = "TS_PASS"; console.log(message);'), null);
+  assert.equal(mismatchContext.detectLanguageMismatch('typescript', 'const message: string = "TS_PASS"; console.log(message);'), null);
+  assert.equal(mismatchContext.detectLanguageMismatch('typescript', '#include <stdio.h>\\nint main(void) { return 0; }'), 'C');
+});
+
 test('detects stdin patterns for every language with interactive input', () => {
   const examples = {
     python: 'name = input("Name: ")',
@@ -294,4 +308,3 @@ test('keeps prompts printed by the actual compiled program in console output', (
     'Enter 5 integers: \nDisplaying integers:\n10\n20\n30\n40\n50\n'
   );
 });
-
