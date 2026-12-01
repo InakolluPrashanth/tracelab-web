@@ -957,7 +957,6 @@ async function runProgram(){
   showSidePanel('consolePanel');
   stop();step=0;
   const runId=++activeRunId,revisionAtStart=sourceRevision;
-  const runController=new AbortController();activeRunController=runController;
   const lang=$('#language').value,code=$('#code').value,label=LABELS[lang];
   const isCurrentRun=()=>runId===activeRunId&&revisionAtStart===sourceRevision&&lang===$('#language').value&&code===$('#code').value;
   if(!code.trim()){status('● No code',true);$('#output').textContent='Please enter some code first.';return}
@@ -968,6 +967,7 @@ async function runProgram(){
   // Wandbox is a batch API: provide all stdin lines before pressing Run.
   const inputState=prepareProgramInput(lang,code);
   if(!inputState.ok)return;
+  const runController=new AbortController();activeRunController=runController;
   $('#inputPanel').classList.remove('required');$('#run').disabled=true;
   $('#output').textContent='Running the current code…';
   try{
