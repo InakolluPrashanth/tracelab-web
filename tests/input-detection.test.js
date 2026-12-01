@@ -308,3 +308,4 @@ test('keeps prompts printed by the actual compiled program in console output', (
     'Enter 5 integers: \nDisplaying integers:\n10\n20\n30\n40\n50\n'
   );
 });
+
