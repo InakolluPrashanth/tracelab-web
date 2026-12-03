@@ -6,6 +6,6 @@ TraceLab is an interactive code playground with source-driven walkthroughs acros
 
 For programs that call standard input functions, TraceLab detects common input reads and asks for values one at a time. It then combines the answers into stdin and submits the program to Wandbox. The public Wandbox API runs programs in batch mode, so answers must be collected before execution begins.
 
-The editor includes a searchable language picker, lightweight language-aware completion, a Console and I/O side panel, and a Feedback tab that sends feedback to the service logs for developer review.
+The editor includes a searchable language picker, lightweight language-aware completion, and Console, I/O, and Feedback panels. Feedback is copied to Render service logs and can also be emailed when SMTP is configured.
 
 See `DEPLOY.md` for deployment settings and `LAUNCH_CHECKLIST.md` for a release check.

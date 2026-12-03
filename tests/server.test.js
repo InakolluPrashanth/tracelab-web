@@ -2,6 +2,7 @@ const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 
 const { app } = require('../server');
+const nodemailer = require('nodemailer');
 
 const originalFetch = global.fetch;
 let server;
@@ -83,6 +84,22 @@ async function requestWithOrigin(path, origin, method = 'GET') {
   if (method === 'OPTIONS') headers['Access-Control-Request-Method'] = 'POST';
   return fetch(baseUrl + path, { method, headers });
 }
+
+async function withFeedbackSmtpEnv(values, callback) {
+  const keys = ['FEEDBACK_EMAIL_TO', 'SMTP_HOST', 'SMTP_PORT', 'SMTP_SECURE', 'SMTP_USER', 'SMTP_PASS', 'SMTP_FROM'];
+  const previous = Object.fromEntries(keys.map(key => [key, process.env[key]]));
+  keys.forEach(key => delete process.env[key]);
+  Object.entries(values).forEach(([key, value]) => { process.env[key] = value; });
+  try {
+    return await callback();
+  } finally {
+    keys.forEach(key => {
+      if (previous[key] === undefined) delete process.env[key];
+      else process.env[key] = previous[key];
+    });
+  }
+}
+
 
 test('serves the IDE without AI controls or AI health metadata', async () => {
   const page = await fetch(baseUrl + '/');
@@ -240,14 +257,77 @@ test('normalizes Java entry class names without rewriting comments or string lit
   assert.match(compileRequest.code, /println\("Core"\)/);
 });
 
-test('validates and accepts feedback with only the allowed category and rating', async () => {
-  let result = await request('/api/feedback', { category: 'spam', message: 'A message' });
-  assert.equal(result.response.status, 400);
-  result = await request('/api/feedback', { category: 'idea', message: 'Please add a dark theme.', rating: 5 });
-  assert.equal(result.response.status, 200);
-  assert.match(result.data.message, /Thanks/);
-  result = await request('/api/feedback', { category: 'bug', message: 'tiny' });
-  assert.equal(result.response.status, 400);
+test('validates feedback and records it in Render logs when SMTP is not configured', async () => {
+  await withFeedbackSmtpEnv({}, async () => {
+    let result = await request('/api/feedback', { category: 'spam', message: 'A message' });
+    assert.equal(result.response.status, 400);
+    result = await request('/api/feedback', { category: 'idea', message: 'Please add a dark theme.', rating: 5 });
+    assert.equal(result.response.status, 200);
+    assert.match(result.data.message, /recorded in the Render service logs/i);
+    result = await request('/api/feedback', { category: 'bug', message: 'tiny' });
+    assert.equal(result.response.status, 400);
+  });
+});
+
+test('emails feedback when SMTP is configured and still records it in Render logs', async () => {
+  const originalCreateTransport = nodemailer.createTransport;
+  let sentMessage;
+  await withFeedbackSmtpEnv({
+    FEEDBACK_EMAIL_TO: 'owner@example.com',
+    SMTP_HOST: 'smtp.example.test',
+    SMTP_PORT: '587',
+    SMTP_SECURE: 'false',
+    SMTP_USER: 'trace@example.test',
+    SMTP_PASS: 'not-a-real-secret',
+    SMTP_FROM: 'trace@example.test'
+  }, async () => {
+    nodemailer.createTransport = options => {
+      assert.equal(options.host, 'smtp.example.test');
+      assert.equal(options.port, 587);
+      assert.equal(options.secure, false);
+      return { sendMail: async message => { sentMessage = message; return { messageId: 'fake-id' }; } };
+    };
+    try {
+      const result = await request('/api/feedback', {
+        category: 'idea',
+        message: 'Add an array visualization.',
+        rating: 4
+      });
+      assert.equal(result.response.status, 200);
+      assert.match(result.data.message, /emailed to TraceLab/i);
+      assert.equal(sentMessage.to, 'owner@example.com');
+      assert.match(sentMessage.text, /Add an array visualization/);
+      assert.match(sentMessage.text, /4 \/ 5/);
+    } finally {
+      nodemailer.createTransport = originalCreateTransport;
+    }
+  });
+});
+
+test('keeps feedback in Render logs and returns a clear status if email fails', async () => {
+  const originalCreateTransport = nodemailer.createTransport;
+  const originalConsoleError = console.error;
+  await withFeedbackSmtpEnv({
+    FEEDBACK_EMAIL_TO: 'owner@example.com',
+    SMTP_HOST: 'smtp.example.test',
+    SMTP_PORT: '587',
+    SMTP_SECURE: 'false',
+    SMTP_USER: 'trace@example.test',
+    SMTP_PASS: 'not-a-real-secret'
+  }, async () => {
+    nodemailer.createTransport = () => ({ sendMail: async () => { throw Object.assign(new Error('private provider details'), { code: 'ETIMEDOUT' }); } });
+    console.error = () => {};
+    try {
+      const result = await request('/api/feedback', { category: 'bug', message: 'Email delivery test.' });
+      assert.equal(result.response.status, 200);
+      assert.match(result.data.message, /recorded in Render logs/i);
+      assert.match(result.data.message, /email alert could not be sent/i);
+      assert.doesNotMatch(JSON.stringify(result.data), /private provider details/i);
+    } finally {
+      nodemailer.createTransport = originalCreateTransport;
+      console.error = originalConsoleError;
+    }
+  });
 });
 
 test('returns helpful errors for malformed JSON and unknown API routes', async () => {

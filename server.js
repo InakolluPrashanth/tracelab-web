@@ -1,6 +1,7 @@
 const express = require('express');
 const rateLimit = require('express-rate-limit');
 const path = require('path');
+const nodemailer = require('nodemailer');
 
 const app = express();
 const PORT = process.env.PORT || 10000;
@@ -385,7 +386,21 @@ app.post('/api/execute', async (req, res) => {
   }
 });
 
-app.post('/api/feedback', (req, res) => {
+function getFeedbackSmtpSettings() {
+  const host = (process.env.SMTP_HOST || '').trim();
+  const user = (process.env.SMTP_USER || '').trim();
+  const pass = process.env.SMTP_PASS || '';
+  const to = (process.env.FEEDBACK_EMAIL_TO || '').trim();
+  const from = (process.env.SMTP_FROM || user).trim();
+  const port = Number(process.env.SMTP_PORT || 587);
+  const secureSetting = (process.env.SMTP_SECURE || '').trim().toLowerCase();
+  if (!host || !user || !pass || !to || !from) return null;
+  if (!Number.isInteger(port) || port < 1 || port > 65535) return null;
+  if (secureSetting && secureSetting !== 'true' && secureSetting !== 'false') return null;
+  return { host, user, pass, to, from, port, secure: secureSetting ? secureSetting === 'true' : port === 465 };
+}
+
+app.post('/api/feedback', async (req, res) => {
   const body = req.body || {};
   const category = ['idea', 'bug', 'other'].includes(body.category) ? body.category : '';
   const message = typeof body.message === 'string' ? body.message.trim() : '';
@@ -393,8 +408,56 @@ app.post('/api/feedback', (req, res) => {
   if (message.length < 5) return res.status(400).json({ ok: false, error: 'Please enter at least 5 characters of feedback.' });
   if (message.length > 1500) return res.status(413).json({ ok: false, error: 'Feedback is limited to 1,500 characters.' });
   const rating = Number.isInteger(body.rating) && body.rating >= 1 && body.rating <= 5 ? body.rating : null;
-  console.info('TraceLab feedback received', JSON.stringify({ category, rating, message, receivedAt: new Date().toISOString() }));
-  return res.json({ ok: true, message: 'Thanks — your feedback was sent to the TraceLab team.' });
+  const feedback = { category, rating, message, receivedAt: new Date().toISOString() };
+
+  // Render logs are the no-cost fallback and keep a copy if email is not configured
+  // or the SMTP provider is temporarily unavailable.
+  console.info('TraceLab feedback received', JSON.stringify(feedback));
+  const smtp = getFeedbackSmtpSettings();
+  if (!smtp) {
+    return res.json({
+      ok: true,
+      message: 'Feedback was recorded in the Render service logs. Email alerts are not configured yet.'
+    });
+  }
+
+  try {
+    const transporter = nodemailer.createTransport({
+      host: smtp.host,
+      port: smtp.port,
+      secure: smtp.secure,
+      auth: { user: smtp.user, pass: smtp.pass },
+      connectionTimeout: 8000,
+      greetingTimeout: 8000,
+      socketTimeout: 15000
+    });
+    await transporter.sendMail({
+      from: smtp.from,
+      to: smtp.to,
+      subject: `TraceLab feedback: ${category}`,
+      text: [
+        'New feedback was submitted through TraceLab.',
+        `Category: ${category}`,
+        `Rating: ${rating === null ? 'Not provided' : rating + ' / 5'}`,
+        `Received: ${feedback.receivedAt}`,
+        '',
+        message
+      ].join('\n')
+    });
+    return res.json({
+      ok: true,
+      message: 'Thanks — your feedback was emailed to TraceLab and recorded in Render logs.'
+    });
+  } catch (error) {
+    console.error('TraceLab feedback email delivery failed', JSON.stringify({
+      code: typeof error?.code === 'string' ? error.code : 'EMAIL_DELIVERY_ERROR',
+      receivedAt: feedback.receivedAt
+    }));
+    return res.json({
+      ok: true,
+      message: 'Your feedback was recorded in Render logs, but its email alert could not be sent.'
+    });
+  }
 });
 
 app.use((error, _req, res, _next) => {

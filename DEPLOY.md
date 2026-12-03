@@ -13,9 +13,18 @@ Deploy this repository as a **Render Web Service**, not a Static Site. The Node 
 
 The included `render.yaml` can also be used with Render Blueprints. No Wandbox API key is required; the backend calls Wandbox's public API. `WANDBOX_API_URL` is optional and defaults to `https://wandbox.org/api`.
 
-## Feedback
+## Feedback email alerts
 
-The Feedback tab sends short feedback to the backend, which writes it to the Render service logs for the developer to review. Do not include passwords, API keys, or personal information. Feedback is not stored in a database.
+Every feedback submission is written to the Render service logs. To also send it to an inbox, add these variables in the Render Dashboard under the `tracelab-free` service's **Environment** page:
+
+- `FEEDBACK_EMAIL_TO`: inbox that should receive feedback
+- `SMTP_HOST`: SMTP server host
+- `SMTP_PORT`: usually `587` (STARTTLS) or `465` (TLS)
+- `SMTP_SECURE`: `false` for port 587, `true` for port 465
+- `SMTP_USER` and `SMTP_PASS`: SMTP account credentials
+- `SMTP_FROM`: optional verified sender address; defaults to `SMTP_USER`
+
+Keep SMTP credentials only in Render environment variables; never commit them or share them in chat. If SMTP is not configured or email delivery fails, feedback remains in the Render service logs and the form reports that status. Do not include passwords, API keys, or personal information in feedback.
 
 ## Verify
 
