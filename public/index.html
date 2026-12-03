@@ -550,7 +550,121 @@ function arrayInputValueKind(lang,code,group){
   return'';
 }
 
+function isTransientCompilerError(output){
+  return /(?:resource temporarily unavailable|temporarily overloaded|temporarily unavailable|OCI runtime error.*(?:crun|clone))/i.test(String(output||''));
+}
+function inputBraceRange(mask,openIndex){
+  if(openIndex<0||mask[openIndex]!=='{')return null;
+  let depth=0;
+  for(let i=openIndex;i<mask.length;i++){
+    if(mask[i]==='{')depth++;
+    else if(mask[i]==='}'&&--depth===0)return{start:openIndex,end:i};
+  }
+  return null;
+}
+function cPromptBeforeRead(source,from,to,fallback){
+  const region=source.slice(from,to),literal=/(["'])((?:\\.|(?!\1)[\s\S])*?)\1/g;
+  let prompt='';
+  for(const match of region.matchAll(literal)){
+    const text=match[2].replace(/\\n/g,' ').replace(/\\t/g,' ').trim();
+    if(/^(?:enter|input|type|provide|please|choose|select|give|what|how many|your)\b/i.test(text)||
+       (/:$/.test(text)&&/\b(?:choice|value|number|option|input)\b/i.test(text)))prompt=text;
+  }
+  return prompt||fallback;
+}
+function cScanfReads(mask,source,start,end,promptStart){
+  const reads=[],region=mask.slice(start,end),pattern=/\bscanf\s*\(/g;
+  for(const match of region.matchAll(pattern)){
+    const index=start+match.index;
+    const originalCall=source.slice(index).match(/^\s*scanf\s*\(\s*(["'])((?:\\.|(?!\1)[\s\S])*?)\1\s*,\s*&?\s*([A-Za-z_]\w*)/);
+    if(!originalCall)continue;
+    const conversion=originalCall[2].match(/%[-+ #0-9.]*([diuoxXfFeEgGaAcsp])/);
+    let kind='text';
+    if(conversion&&/[diuoxX]/.test(conversion[1]))kind='integer';
+    else if(conversion&&/[fFeEgGaA]/.test(conversion[1]))kind='number';
+    else if(conversion&&conversion[1]==='c')kind='character';
+    reads.push({
+      index,
+      variable:originalCall[3],
+      kind,
+      prompt:cPromptBeforeRead(source,promptStart,index,'Enter '+originalCall[3]+':')
+    });
+  }
+  return reads;
+}
+function findCMenuInputFlow(code){
+  const source=String(code||''),mask=stripCodeStringsAndComments(source,'c');
+  const loops=/\bwhile\s*\(\s*(?:1|true)\s*\)\s*\{/gi;
+  for(const loop of mask.matchAll(loops)){
+    const open=loop.index+loop[0].lastIndexOf('{'),loopRange=inputBraceRange(mask,open);
+    if(!loopRange)continue;
+    const loopEnd=loopRange.end;
+    const switchPattern=/\bswitch\s*\(\s*([A-Za-z_]\w*)\s*\)\s*\{/g;
+    for(const found of mask.slice(open+1,loopEnd).matchAll(switchPattern)){
+      const switchOpen=open+1+found.index+found[0].lastIndexOf('{');
+      const switchRange=inputBraceRange(mask,switchOpen);
+      if(!switchRange||switchRange.end>loopEnd)continue;
+      const choiceVariable=found[1];
+      const choiceReads=cScanfReads(mask,source,open+1,switchOpen,open+1);
+      const choiceRead=choiceReads.filter(item=>item.variable===choiceVariable).pop();
+      if(!choiceRead)continue;
+      const casePattern=/\bcase\s+(-?\d+)\s*:/g;
+      const caseMatches=Array.from(mask.slice(switchOpen+1,switchRange.end).matchAll(casePattern));
+      const cases=Object.create(null),exitChoices=[];
+      for(let i=0;i<caseMatches.length;i++){
+        const item=caseMatches[i],caseStart=switchOpen+1+item.index+item[0].length;
+        const caseEnd=i+1<caseMatches.length?switchOpen+1+caseMatches[i+1].index:switchRange.end;
+        const choice=Number(item[1]),caseMask=mask.slice(caseStart,caseEnd);
+        const reads=cScanfReads(mask,source,caseStart,caseEnd,caseStart)
+          .map(read=>({kind:read.kind,prompt:read.prompt,variable:read.variable}));
+        cases[choice]={reads};
+        if(/\b(?:exit|return)\s*(?:\(|\b)/.test(caseMask))exitChoices.push(choice);
+      }
+      return{
+        choiceVariable,
+        choicePrompt:choiceRead.prompt||'Enter choice:',
+        choiceKind:choiceRead.kind,
+        cases,
+        exitChoices
+      };
+    }
+  }
+  return null;
+}
+function cMenuInputPath(menu,answers=[]){
+  const prompts=[];
+  let request={kind:'choice',prompt:menu.choicePrompt},queue=[],complete=false;
+  for(const answer of answers){
+    if(!request)break;
+    prompts.push(request.prompt);
+    if(request.kind==='choice'){
+      const value=String(answer??'').trim();
+      if(!/^[+-]?\d+$/.test(value)){
+        request={kind:'choice',prompt:menu.choicePrompt};
+        queue=[];
+        continue;
+      }
+      const choice=Number(value);
+      if(menu.exitChoices.includes(choice)){
+        request=null;
+        complete=true;
+        break;
+      }
+      queue=(menu.cases[choice]?.reads||[]).slice();
+      request=queue.shift()||{kind:'choice',prompt:menu.choicePrompt};
+    }else{
+      request=queue.shift()||{kind:'choice',prompt:menu.choicePrompt};
+    }
+  }
+  if(request)prompts.push(request.prompt);
+  return{prompts,nextRequest:request,complete};
+}
+
 function buildInputPromptSteps(lang,code,answers=[]){
+  if(lang==='c'){
+    const menu=findCMenuInputFlow(code);
+    if(menu)return cMenuInputPath(menu,answers).prompts;
+  }
   const source=lang==='java'?javaInputSourceForDetection(code,answers):code;
   const count=estimatedInputCount(lang,code,answers);
   if(count<=0)return [];
@@ -611,6 +725,16 @@ function formatCollectedInputValues(lang,code,answers=[]){
 function validateInteractiveAnswer(lang,code,value,answers=[]){
   const answer=String(value??'').replace(/\r\n?/g,'\n');
   if(!answer.trim())return'Please enter an answer before moving to the next prompt.';
+  if(lang==='c'){
+    const menu=findCMenuInputFlow(code),request=menu&&cMenuInputPath(menu,answers).nextRequest;
+    if(request){
+      const text=answer.trim();
+      if(request.kind==='choice'||request.kind==='integer'){
+        if(!/^[+-]?\d+$/.test(text))return request.kind==='choice'?'The menu choice must be a whole number. Enter one of the numbered choices shown by the program.':'This input must be an integer. Enter digits only, with an optional leading + or - sign.';
+      }else if(request.kind==='number'&&!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(text))return'This input must be a number.';
+      else if(request.kind==='character'&&Array.from(text).length!==1)return'This input must be a single character.';
+    }
+  }
   const group=findArrayInputGroup(lang,code,answers);
   if(group&&answer.includes('\n'))return'Enter one array value per prompt. Remove line breaks and press Enter after each index.';
   if(group&&group.sizeInputIndex===answers.length){
@@ -656,14 +780,23 @@ function renderInputPromptGuidance(lang,code,count){
       item.textContent=`✓ ${inputPromptSteps[index]} — ${answer}`;
       list.appendChild(item);
     });
-    $('#inputTitle').textContent='Program asks';
-    $('#inputHint').textContent=`Input ${inputStepIndex+1} of ${inputPromptSteps.length}`;
+    const menu=findCMenuInputFlow(code);
+    $('#inputTitle').textContent=menu?'Menu input':'Program asks';
+    $('#inputHint').textContent=menu
+      ?'Menu entry '+(inputStepIndex+1)+' · '+inputCollectedAnswers.length+' stored'
+      :'Input '+(inputStepIndex+1)+' of '+inputPromptSteps.length;
     const arrayGroup=findArrayInputGroup(lang,code,inputCollectedAnswers);
-    guidance.textContent=arrayGroup
-      ?(Number.isSafeInteger(arrayGroup.fixedSize)
-        ?'This array has a fixed size. Type each indexed value and press Enter on your keyboard to move to the next index.'
-        :'Enter the array size first. Then type each indexed value and press Enter on your keyboard to move to the next index. TraceLab runs the program after the final value.')
-      :'Type the answer for the prompt shown above and press Enter on your keyboard to continue. Each Enter submits one answer.';
+    guidance.textContent=menu
+      ?'Enter the choice or value requested by the program, then press Enter or click Submit. Choose the exit option when finished. TraceLab sends the collected input to the compiler together; output appears after the program exits.'
+      :arrayGroup
+        ?(Number.isSafeInteger(arrayGroup.fixedSize)
+          ?'This array has a fixed size. Type each indexed value and press Enter or click Submit to move to the next index.'
+          :'Enter the array size first. Then type each indexed value and press Enter or click Submit to move to the next index. TraceLab runs the program after the final value.')
+        :'Type the answer for the prompt shown above and press Enter or click Submit to continue. Each Enter submits one answer.';
+    if(menu){
+      const transcript=inputCollectedAnswers.map((answer,index)=>inputPromptSteps[index]+' — '+answer);
+      $('#output').textContent='Program input'+(transcript.length?'\n'+transcript.join('\n'):'')+'\n> '+activePrompt+'\n\nOutput from this menu program appears after you choose its exit option and TraceLab runs it.';
+    }
     return;
   }
   if(stdinStored && pendingStdinValues.length){
@@ -688,7 +821,10 @@ function renderInputPromptGuidance(lang,code,count){
   $('#sendInput').disabled=!prompts.length;
   $('#sendInput').textContent='Start prompt sequence';
   if(prompts.length){
-    guidance.textContent=arrayGroup
+    const menu=lang==='c'?findCMenuInputFlow(code):null;
+    guidance.textContent=menu
+      ?'TraceLab detected a repeating C menu. Enter a choice; it will request the values for that choice, then show the next menu choice. Choose the program’s exit option to compile and run with all submitted answers.'
+      :arrayGroup
       ?(Number.isSafeInteger(arrayGroup.fixedSize)
         ?'TraceLab detected a fixed-size array. It will ask for each indexed element one at a time and run the program after the final value.'
         :'TraceLab detected an array input. Enter the size first; then it will prompt for each indexed element one at a time and run the program after the final value.')
@@ -719,14 +855,15 @@ function startInputCollection(lang,code){
   else if(Object.prototype.hasOwnProperty.call(WANDBOX_RUNTIMES,lang))warmBackendInBackground(true);
   inputStepIndex=0;inputCollectedAnswers=[];pendingStdinValues=[];stdinStored=false;
   inputCollectionActive=true;inputCollectionKey=inputCollectionKeyFor(lang,code);
-  setInputTabAttention(true);showSidePanel('ioPanel');$('#inputActions').style.display='none';
+  setInputTabAttention(true);showSidePanel('ioPanel');$('#inputActions').style.display='flex';
   const panel=$('#inputPanel'),box=$('#programInput'),button=$('#sendInput');
   panel.classList.add('show');panel.classList.remove('required');
   box.value='';box.disabled=false;box.placeholder='Type the answer for the prompt above';
-  button.disabled=false;button.textContent=inputPromptSteps.length===1?'Store answer ✓':'Store answer & next →';
+  const menu=lang==='c'?findCMenuInputFlow(code):null;
+  button.disabled=false;button.textContent=menu?'Submit menu input ↵':inputPromptSteps.length===1?'Store answer ✓':'Store answer & next →';
   renderInputPromptGuidance(lang,code,inputPromptSteps.length);
   setTimeout(()=>{if(inputCollectionActive&&!box.disabled)box.focus()},0);
-  status(`● Waiting for input 1 of ${inputPromptSteps.length}`);
+  status(menu?'● Waiting for menu choice':'● Waiting for input 1 of '+inputPromptSteps.length);
   return true;
 }
 function storeProgramInput(showConfirmation=true){
@@ -771,13 +908,16 @@ function storeProgramInput(showConfirmation=true){
   if(showConfirmation){
     status(`● All ${pendingStdinValues.length} input values stored. Starting the program…`);
     // Execute only after the last answer has been collected and the full stdin array is ready.
-    setTimeout(()=>{runProgram();},0);
+    setTimeout(()=>{runProgram(true);},0);
   }
   return [...pendingStdinValues];
 }
 function buttonLabelForNextStep(){
-  $('#sendInput').textContent=inputStepIndex===inputPromptSteps.length-1?'Store final answer ✓':'Store answer & next →';
-  $('#inputHint').textContent=`Input ${inputStepIndex+1} of ${inputPromptSteps.length} · ${inputCollectedAnswers.length} stored`;
+  const lang=$('#language').value,code=$('#code').value,menu=lang==='c'?findCMenuInputFlow(code):null;
+  $('#sendInput').textContent=menu?'Submit menu input ↵':inputStepIndex===inputPromptSteps.length-1?'Store final answer ✓':'Store answer & next →';
+  $('#inputHint').textContent=menu
+    ?'Menu entry '+(inputStepIndex+1)+' · '+inputCollectedAnswers.length+' stored'
+    :'Input '+(inputStepIndex+1)+' of '+inputPromptSteps.length+' · '+inputCollectedAnswers.length+' stored';
 }
 function prepareProgramInput(lang,code){
   const panel=$('#inputPanel'),box=$('#programInput');
@@ -925,6 +1065,12 @@ async function remote(lang,code,label,inputValues=[],runSignal=null){
       const d=await r.json().catch(()=>({}));
       if(r.ok){
         const raw=String(d.output??d.stdout??d.stderr??'(No output.)');
+        if(!d.ok&&attempt<2&&isTransientCompilerError(raw)){
+          lastError=raw;
+          status('● Compiler worker unavailable · retrying once…',true);
+          await sleep(500);
+          continue;
+        }
         return {ok:Boolean(d.ok),output:cleanOutput(raw,code)};
       }
       lastError=d.error||d.message||`HTTP ${r.status}`;
@@ -952,7 +1098,7 @@ function resetLiveInputUI(){
   $('#sendInput').textContent='Store answer & next →';
   resetInputCollection();
 }
-async function runProgram(){
+async function runProgram(inputReadyFromPrompt=false){
   if($('#run').disabled)return;
   showSidePanel('consolePanel');
   stop();step=0;
@@ -963,6 +1109,14 @@ async function runProgram(){
   const mis=mismatch(lang,code);
   if(mis){status('● Language mismatch',true);$('#output').textContent=`⚠ Language mismatch\n\nSelected language: ${label}\nCode appears to be: ${mis}\n\nSelect ${mis} or change the code.`;return}
   steps=buildTrace(code);setFlow(currentKind);render();explainLogic();
+  if(stdinStored&&!inputReadyFromPrompt){
+    resetInputCollection();
+    if(estimatedInputCount(lang,code)>0&&startInputCollection(lang,code)){
+      showSidePanel('ioPanel');
+      $('#output').textContent='Ready for a new run. Enter the program inputs again; TraceLab will run after the final answer.';
+      return;
+    }
+  }
   const hostedRemote=Object.prototype.hasOwnProperty.call(WANDBOX_RUNTIMES,lang);
   // Wandbox is a batch API: provide all stdin lines before pressing Run.
   const inputState=prepareProgramInput(lang,code);
@@ -1067,7 +1221,7 @@ async function health(){
   el.className='server-pill warning';
 }
 function openBrowser(){const blob=new Blob([buildDoc($('#language').value,$('#code').value)],{type:'text/html'});window.open(URL.createObjectURL(blob),'_blank')}
-$('#run').addEventListener('click',runProgram);
+$('#run').addEventListener('click',()=>runProgram(false));
 $('#reset').addEventListener('click',()=>{
   invalidateCurrentRun();stop();loadSample();resetLiveInputUI();renderMainLogicProgram();
   const lang=$('#language').value,code=$('#code').value,count=estimatedInputCount(lang,code);

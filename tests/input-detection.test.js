@@ -17,7 +17,8 @@ globalThis.detectEstimatedInputCount=estimatedInputCount;
 globalThis.detectArrayInputPrompts=buildInputPromptSteps;
 globalThis.formatCollectedInputValues=formatCollectedInputValues;
 globalThis.detectArrayInputValueKind=arrayInputValueKind;
-globalThis.validateInteractiveAnswer=validateInteractiveAnswer;`, context);
+globalThis.validateInteractiveAnswer=validateInteractiveAnswer;
+globalThis.detectTransientCompilerError=isTransientCompilerError;`, context);
 
 const outputStart = html.indexOf('function cleanOutput');
 const outputEnd = html.indexOf('function runJS', outputStart);
@@ -309,3 +310,59 @@ test('keeps prompts printed by the actual compiled program in console output', (
   );
 });
 
+
+
+test('follows a repeated C switch menu and stops after its exit choice', () => {
+  const code = [
+    '#include <stdio.h>',
+    '#include <stdlib.h>',
+    'int main() {',
+    '  int choice, value;',
+    '  while (1) {',
+    '    printf("\\n1. Insert at Beginning\\n2. Insert at End\\n3. Delete\\n4. Display\\n5. Exit\\n");',
+    '    printf("Enter choice: ");',
+    '    scanf("%d", &choice);',
+    '    switch (choice) {',
+    '      case 1:',
+    '        printf("Enter value: ");',
+    '        scanf("%d", &value);',
+    '        break;',
+    '      case 2:',
+    '        printf("Enter value: ");',
+    '        scanf("%d", &value);',
+    '        break;',
+    '      case 3:',
+    '        printf("Enter value to delete: ");',
+    '        scanf("%d", &value);',
+    '        break;',
+    '      case 4:',
+    '        break;',
+    '      case 5:',
+    '        exit(0);',
+    '      default:',
+    '        printf("Invalid choice.\\n");',
+    '    }',
+    '  }',
+    '}'
+  ].join('\n');
+
+  const prompts = (answers = []) => Array.from(context.detectArrayInputPrompts('c', code, answers));
+  assert.deepEqual(prompts(), ['Enter choice:']);
+  assert.deepEqual(prompts(['1']), ['Enter choice:', 'Enter value:']);
+  assert.deepEqual(prompts(['1', '42']), ['Enter choice:', 'Enter value:', 'Enter choice:']);
+  assert.deepEqual(prompts(['1', '42', '4']), ['Enter choice:', 'Enter value:', 'Enter choice:', 'Enter choice:']);
+  assert.deepEqual(prompts(['1', '42', '4', '5']), ['Enter choice:', 'Enter value:', 'Enter choice:', 'Enter choice:']);
+  assert.deepEqual(prompts(['3']), ['Enter choice:', 'Enter value to delete:']);
+  assert.deepEqual(prompts(['5']), ['Enter choice:']);
+
+  assert.match(context.validateInteractiveAnswer('c', code, 'word', []), /menu choice must be a whole number/i);
+  assert.match(context.validateInteractiveAnswer('c', code, '42x', ['1']), /must be an integer/i);
+  assert.equal(context.validateInteractiveAnswer('c', code, '-42', ['1']), '');
+});
+
+
+test('recognizes temporary Wandbox worker failures for a single retry', () => {
+  assert.equal(context.detectTransientCompilerError('Error: OCI runtime error: crun: clone: Resource temporarily unavailable'), true);
+  assert.equal(context.detectTransientCompilerError('Resource temporarily unavailable'), true);
+  assert.equal(context.detectTransientCompilerError('Compilation failed: expected ; before }'), false);
+});
