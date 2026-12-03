@@ -1152,13 +1152,6 @@ async function runProgram(inputReadyFromPrompt=false){
         render();
       }else{
         render();
-        if(inputState.count>0&&estimatedInputCount(lang,code)>0){
-          resetInputCollection();
-          if(startInputCollection(lang,code)){
-            showSidePanel('ioPanel');
-            status('● Run complete · ready for new input');
-          }
-        }
       }
     }
   }
