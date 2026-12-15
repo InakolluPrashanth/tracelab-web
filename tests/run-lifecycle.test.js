@@ -5,7 +5,7 @@ const test = require('node:test');
 const vm = require('node:vm');
 
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-const runStart = html.indexOf('async function runProgram(){');
+const runStart = html.indexOf('async function runProgram(');
 const runEnd = html.indexOf('\nfunction mismatch', runStart);
 assert.notEqual(runStart, -1, 'the page must define runProgram');
 assert.notEqual(runEnd, -1, 'runProgram must end before mismatch detection');
@@ -20,6 +20,8 @@ function makeHarness(remote) {
   const classList = { add() {}, remove() {}, toggle() {} };
   const elements = {
     '#run': { disabled: false },
+    '#stopRun': { hidden: true },
+    '#sendInput': {}, '#runRaw': {}, '#rawInput': {}, '#rawMode': {},
     '#language': { value: 'c' },
     '#code': { value: 'int main(){ return 0; }' },
     '#output': { textContent: 'older result' },
@@ -29,7 +31,7 @@ function makeHarness(remote) {
   };
   const context = {
     $, elements, currentKind: 'generic', LABELS: { c: 'C' },
-    AbortController,
+    clearTimeout, setTimeout: () => 0, traceRefresh: null, AbortController, stdinStored: false, inputCollectionActive: false, inputPromptSteps: [],
     WANDBOX_RUNTIMES: { c: 'C' },
     showSidePanel() {}, stop() {}, buildTrace: () => [], setFlow() {}, render() {},
     explainLogic() {}, mismatch: () => null,
@@ -67,6 +69,7 @@ test('discards an in-flight compiler result if the editor changes', async () => 
   harness.elements['#code'].value = 'int main(){ return 7; }';
   harness.context.sourceChanged();
   assert.equal(runSignal.aborted, true, 'the stale browser request should be cancelled');
+  assert.equal(harness.elements['#run'].disabled, false, 'the new code can run immediately');
   finishRemote({ ok: true, output: 'result from the older source' });
   await run;
 
@@ -97,3 +100,33 @@ test('ignores keyboard-triggered run attempts while a compile is active', async 
   assert.equal(calls, 0);
 });
 
+test('stopping a slow run allows an immediate retry and blocks stale output', async () => {
+  let finish;
+  const h=makeHarness(()=>new Promise(resolve=>{finish=resolve;}));
+  const slow=h.context.runProgram();
+  assert.equal(h.elements['#stopRun'].hidden,false);
+  h.context.cancelRun();
+  assert.equal(h.elements['#run'].disabled,false);
+  assert.equal(h.elements['#stopRun'].hidden,true);
+  h.context.remote=async()=>({ok:true,output:'fresh'});
+  await h.context.runProgram();
+  finish({ok:true,output:'late'});
+  await slow;
+  assert.equal(h.elements['#output'].textContent,'fresh');
+});
+
+test('both deployments serve the same working scripts', () => {
+  const renderHtml=fs.readFileSync(path.join(__dirname,'..','public','index.html'),'utf8');
+  assert.equal(html===renderHtml,true);
+  const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
+  assert.ok(scripts.length);
+  for (const [,source] of scripts) new vm.Script(source);
+});
+
+test('linear search keeps the user’s order and long lists skip quadratic tracing', () => {
+  const context = {LABELS:{c:'C'},$:()=>({value:'c'})};
+  vm.runInNewContext(html.slice(html.indexOf('function makeStep('),html.indexOf('function simpleAssignment(')),context);
+  const steps=context.dsaTrace('int a[]={9,3,7}; int target=9;', 'linear');
+  assert.match(steps.at(-1).note,/index 0/);
+  assert.equal(context.dsaTrace('a=[' + Array(120).fill('4').join(',') + ']', 'bubble'),null);
+});

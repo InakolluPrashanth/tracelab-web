@@ -15,16 +15,16 @@ The included `render.yaml` can also be used with Render Blueprints. No Wandbox A
 
 ## Feedback email alerts
 
-Every feedback submission is written to the Render service logs. To also send it to an inbox, add these variables in the Render Dashboard under the `tracelab-free` service's **Environment** page:
+Every submission is recorded in the Render service logs. Search for `TraceLab feedback received`. Log retention is limited, so export any reports you need to keep.
 
-- `FEEDBACK_EMAIL_TO`: inbox that should receive feedback
-- `SMTP_HOST`: SMTP server host
-- `SMTP_PORT`: usually `587` (STARTTLS) or `465` (TLS)
-- `SMTP_SECURE`: `false` for port 587, `true` for port 465
-- `SMTP_USER` and `SMTP_PASS`: SMTP account credentials
-- `SMTP_FROM`: optional verified sender address; defaults to `SMTP_USER`
+[Render Free blocks outbound SMTP ports 25, 465 and 587](https://render.com/docs/free). Gmail SMTP on those ports will fail. Leave SMTP unset to use the free log-only setup. For optional email alerts, choose a mail service that supports an allowed port with TLS, such as STARTTLS on port 2525 if available. Enter the settings under the service's **Environment** tab in Render.
 
-Keep SMTP credentials only in Render environment variables; never commit them or share them in chat. If SMTP is not configured or email delivery fails, feedback remains in the Render service logs and the form reports that status. Do not include passwords, API keys, or personal information in feedback.
+- Set `FEEDBACK_EMAIL_TO` to the recipient inbox.
+- Set `SMTP_HOST` and `SMTP_PORT` to the provider's submission endpoint.
+- Use `SMTP_SECURE=false` for required STARTTLS or `true` for implicit TLS.
+- Set `SMTP_USER`, `SMTP_PASS` and the verified sender `SMTP_FROM` on Render only.
+
+Keep credentials out of Git. If delivery fails, check the service logs for the original feedback.
 
 ## Verify
 
@@ -35,6 +35,8 @@ You can also run `bash smoke_test.sh https://YOUR-SERVICE.onrender.com` from a s
 ## Input behavior
 
 Wandbox executes programs in batch mode: it cannot pause to ask a browser user for input while the program is running. TraceLab detects common input calls, collects their answers one at a time in the page, and sends the completed lines to Wandbox before execution. When code reads multiple values in one call (for example, `scanf("%d %d", ...)`), enter those values separated by spaces in the answer field.
+
+For custom formats, pick **I/O → Paste full stdin** to send a whole test case, including blank lines. This skips guided input checks. **Stop** discards pending results in the browser. A request already sent to Wandbox can still complete there.
 
 ## Free-tier behavior
 

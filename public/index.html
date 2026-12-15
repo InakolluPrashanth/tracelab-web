@@ -24,6 +24,20 @@
 <style>:root{--ink:#18223b;--muted:#6e7890;--line:#e6eaf1;--blue:#5277f5;--mint:#35cba4;--bg:#f8f9fc;--pale:#eff2ff;--danger:#e06d69;--warn:#f3c158}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:Manrope,sans-serif}button,select,textarea{font:inherit}button{border:0;cursor:pointer}.top{height:72px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 clamp(22px,6vw,88px);position:sticky;top:0;z-index:50}.brand{font-size:20px;font-weight:800;letter-spacing:-1px;display:flex;align-items:center;gap:10px}.mark{width:32px;height:32px;border-radius:10px;background:var(--blue);color:#fff;font:500 13px 'DM Mono';display:grid;place-items:center;box-shadow:0 7px 16px #5277f54d}.nav{display:flex;gap:24px;align-items:center;font-size:12px;font-weight:700;color:#737d90}.nav a{color:inherit;text-decoration:none}.nav a:hover{color:var(--ink)}.top-actions{display:flex;align-items:center;gap:14px}.cta{background:var(--ink);color:#fff;text-decoration:none;font-size:12px;font-weight:800;padding:10px 16px;border-radius:8px}.menu-btn{display:none;background:transparent;font-size:20px;color:var(--ink)}main{max-width:1440px;margin:auto;padding:39px clamp(20px,6vw,88px) 60px}.eyebrow{color:#657ed8;text-transform:uppercase;letter-spacing:1.2px;font-weight:800;font-size:10px}h1{font-size:clamp(28px,3vw,40px);letter-spacing:-2px;margin:7px 0 8px;line-height:1.15}h1 span{color:var(--blue)}.sub{margin:0;color:var(--muted);font-size:14px}.workspace{margin-top:29px;display:grid;grid-template-columns:minmax(330px,.94fr) minmax(430px,1.35fr);background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 18px 50px #1a29420d}.editor{min-height:594px;border-right:1px solid var(--line);display:flex;flex-direction:column}.bar{min-height:58px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);gap:10px}.bar-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:flex-end}.file{font:12px 'DM Mono';color:#4d5870}.file i{display:inline-block;width:10px;height:10px;background:#f3c158;border-radius:3px;margin-right:8px}.lang,.speed{appearance:none;-webkit-appearance:none;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:7px 10px;font-size:11px;font-weight:800;cursor:pointer}.lang{min-width:136px}.lang option,.lang optgroup,.speed option{color:#18223b;background:#fff}.detect{border:1px solid #dce3ff;background:#f6f7ff;color:#526de5;border-radius:7px;padding:7px 9px;font-size:10px;font-weight:800}.detect:hover{background:#e9edff}.codearea{position:relative;flex:1;background:#fcfcfe;min-height:320px;overflow:hidden}.nums{position:absolute;left:0;top:16px;width:40px;text-align:right;color:#adb5c6;font:12px/27px 'DM Mono';user-select:none;pointer-events:none;transform:translateY(0)}textarea{width:100%;height:100%;min-height:320px;padding:16px 18px 16px 58px;border:0;outline:0;resize:none;background:transparent;color:#2b3852;font:13px/27px 'DM Mono';tab-size:2;white-space:pre;overflow:auto}.runbar{padding:13px 16px;display:flex;gap:10px;border-top:1px solid var(--line);align-items:center;flex-wrap:wrap}.run{background:var(--blue);color:#fff;padding:10px 16px;border-radius:8px;font-size:12px;font-weight:800;box-shadow:0 5px 13px #5277f542}.run:disabled{opacity:.6;cursor:progress}.reset,.circle{background:#f1f3f8;color:#536079;font-weight:800;border-radius:8px}.reset{padding:10px 13px;font-size:12px}.saved{margin-left:auto;font-size:11px;color:#9aa3b3;max-width:230px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.server-pill{font:700 10px 'DM Mono';color:#6b7892;white-space:nowrap}.server-pill.online{color:#25b98f}.server-pill.warning{color:#f3c158}.server-pill.offline{color:#e06d69}.input-panel{display:none;padding:12px 16px;border-top:1px solid var(--line);background:#fbfcff}.input-panel.show{display:block}.input-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:7px}.input-title{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#929baa;font-weight:800}.input-hint{font-size:10px;color:#9aa3b3}.program-input{width:100%;min-height:62px;max-height:150px;resize:vertical;border:1px solid #cfd7e7;border-radius:9px;padding:10px 12px;outline:none;background:#fff;color:#2b3852;font:12px/20px "DM Mono"}.program-input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #5277f51c}.input-prompts{display:grid;gap:5px;margin:0 0 9px}.input-prompt{border-left:3px solid var(--blue);padding:7px 10px;border-radius:5px;background:var(--pale);color:var(--ink);font:11px/1.5 "DM Mono"}.input-prompt.current{border-left-color:var(--blue);font-weight:800}.input-prompt.done{border-left-color:var(--mint);background:#effcf8;color:var(--ink)}.input-guidance{font-size:10px;line-height:1.5;color:var(--muted);margin:0 0 8px}.input-panel.required .program-input{border-color:#f3c158;box-shadow:0 0 0 3px #f3c15824}.input-message{display:none;margin-top:7px;font-size:10px;font-weight:800;color:#d49d25}.input-panel.required .input-message{display:block}.input-panel.required .input-message:before{content:"⚠ ";}.input-actions{display:flex;justify-content:flex-end;margin-top:8px}.send-input{background:var(--blue);color:#fff;padding:8px 12px;border-radius:8px;font-size:11px;font-weight:800}.send-input:disabled{opacity:.5;cursor:not-allowed}.input-panel.live-input{border-top-color:var(--blue)}@media(prefers-color-scheme:dark){.input-prompt.done{background:#173b37}.input-panel{background:#11182a;border-color:var(--line)}.program-input{background:#141c30;color:#d9e2f6;border-color:#40506f}.program-input::placeholder{color:#7e8aa3}}.console{min-height:128px;padding:14px 18px;background:#fbfcff;border-top:1px solid var(--line)}.chead{display:flex;justify-content:space-between;color:#929baa;text-transform:uppercase;letter-spacing:1px;font-size:10px;font-weight:800;margin-bottom:10px}.ok{color:#28a87f}.error-status{color:#e06d69!important}.console pre{margin:0;color:#5b6881;font:12px/21px 'DM Mono';white-space:pre-wrap;overflow:auto;max-height:240px}.preview{display:none;padding:14px 18px;border-top:1px solid var(--line);background:#fbfcff}.preview iframe{width:100%;height:220px;border:1px solid var(--line);border-radius:10px;background:#fff}#openBrowser{color:#28a87f;border-color:#bfe9d9;background:#f2fbf8}.visual{min-width:0}.title{font-size:13px;font-weight:800}.badge{padding:5px 9px;border-radius:6px;background:var(--pale);color:#5570e9;font-size:10px;font-weight:800}.stage{height:317px;position:relative;overflow:hidden;border-bottom:1px solid var(--line);background-image:radial-gradient(#d8deea 1px,transparent 1px);background-size:19px 19px}.line{position:absolute;left:9%;right:9%;top:156px;height:2px;background:#cdd6eb}.pulse{position:absolute;left:11%;top:151px;width:12px;height:12px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 7px #5277f523;z-index:2;transition:left .45s ease}.node{position:absolute;top:125px;transform:translateX(-50%);z-index:1;width:64px;height:64px;border:2px solid #dce1ec;border-radius:18px;display:grid;place-items:center;background:#fff;transition:.35s}.node small{position:absolute;top:74px;white-space:nowrap;color:#6e7890;font-size:10px;font-weight:800}.node span{font-size:20px}.n1{left:11%}.n2{left:30%}.n3{left:50%}.n4{left:70%}.n5{left:89%}.node.active{border-color:var(--blue);background:#edf1ff;transform:translateX(-50%) translateY(-8px) scale(1.08);box-shadow:0 10px 25px #5277f538}.node.done{background:#edfff9;border-color:#8adeca}.node.done:after{content:'✓';position:absolute;right:-7px;bottom:-7px;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;background:var(--mint);color:#fff;font-size:11px}.note{position:absolute;bottom:17px;left:25px;right:25px;text-align:center;color:#68738a;font-size:12px}.note b{color:var(--ink)}.timeline{padding:20px 25px}.toptime{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.toptime strong{font-size:13px}.toptime span{color:#8792a8;font:11px 'DM Mono'}.tracks{display:flex;gap:9px}.track{height:6px;flex:1;border-radius:8px;background:#edf0f5;transition:.2s}.track.done{background:#78dfc5}.track.now{background:var(--blue);box-shadow:0 0 0 4px #5277f51c}.labels{display:flex;justify-content:space-between;margin-top:7px;color:#9ba4b4;font-size:9px;font-weight:700}.controls{margin-top:18px;display:flex;justify-content:space-between;align-items:center}.circle{width:34px;height:34px;margin-right:6px;font-size:14px}.play{padding:9px 13px;border-radius:8px;background:var(--blue);color:#fff;font-size:11px;font-weight:800}.play:hover{filter:brightness(.95)}.playing{background:var(--blue)}.lower{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:18px;margin-top:18px}.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px 22px}.tiny{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#9099aa;font-weight:800;margin-bottom:12px}.card p{color:#68738a;font-size:13px;line-height:1.65;margin:0}.card p strong{color:#4b60d3}.variables{display:flex;gap:10px;flex-wrap:wrap}.var,.chip{padding:8px 11px;border-radius:7px;background:#f4f6fb;color:#53617b;font:12px 'DM Mono'}.var b{color:#293650}.logic-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.focus{background:var(--pale);color:#4e69de;padding:8px 10px;border-radius:7px;font-size:11px;font-weight:800}.logic-summary{color:#68738a;font-size:13px;line-height:1.7}.logic-summary ol{margin:0;padding-left:20px}.logic-summary li{margin:5px 0}.logic-summary strong{color:#4b60d3}.languages{margin-top:16px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}.chip{font-size:10px;padding:5px 8px}.hint{text-align:center;color:#929bac;font-size:12px;margin-top:20px}.hint b{color:#5570e9}.steps,.capabilities,.faq{max-width:1440px;margin:auto;padding:64px clamp(20px,6vw,88px)}.section-head{max-width:520px;margin:0 auto 30px;text-align:center}.section-head h2{font-size:clamp(22px,2.4vw,28px);letter-spacing:-1px;margin:0 0 8px}.section-head p{color:var(--muted);font-size:14px;margin:0}.step-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}.step{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px}.step .num{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--pale);color:#4e69de;font:700 13px 'DM Mono';margin-bottom:14px}.step h3{margin:0 0 8px;font-size:15px}.step p{margin:0;color:var(--muted);font-size:13px;line-height:1.6}.cap-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}.cap-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px}.cap-card h3{margin:12px 0 8px;font-size:15px}.cap-card p{margin:0;color:var(--muted);font-size:13px;line-height:1.6}.faq-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px 40px}.faq-item h3{margin:0 0 6px;font-size:14px}.faq-item p{margin:0;color:var(--muted);font-size:13px;line-height:1.65}.site-footer{border-top:1px solid var(--line);padding:32px clamp(20px,6vw,88px) 40px;max-width:1440px;margin:auto}.foot-top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px}.foot-links{display:flex;gap:22px;font-size:12px;font-weight:700;color:#737d90}.foot-links a{color:inherit;text-decoration:none}.foot-note{margin:18px 0 0;color:#9099aa;font-size:12px}
 @media(max-width:1050px){.lower{grid-template-columns:1fr 1fr}.logic{grid-column:span 2}.cap-grid{grid-template-columns:1fr 1fr}}@media(max-width:860px){.nav{position:absolute;top:72px;left:0;right:0;background:#fff;flex-direction:column;align-items:flex-start;gap:0;border-bottom:1px solid var(--line);max-height:0;overflow:hidden;transition:max-height .25s ease}.nav.open{max-height:260px}.nav a{padding:14px clamp(22px,6vw,88px);width:100%}.menu-btn{display:block}.cta{display:none}.workspace{grid-template-columns:1fr}.editor{border-right:0;border-bottom:1px solid var(--line);min-height:450px}.lower{grid-template-columns:1fr}.logic{grid-column:auto}.step-grid,.cap-grid{grid-template-columns:1fr}.faq-grid{grid-template-columns:1fr}}@media(max-width:700px){.server-pill{display:none}.lang{min-width:115px}.runbar{flex-wrap:wrap}.saved{margin-left:0;width:100%}}@media(max-width:480px){main{padding-top:28px}.node{width:48px;height:48px;border-radius:15px;top:115px}.node small{top:57px;font-size:9px;white-space:normal;width:60px;text-align:center}.node span{font-size:16px}.line{top:139px}.pulse{top:134px}.stage{height:275px}.bar{padding:10px 12px;min-height:58px}.bar-actions{gap:5px}.detect{font-size:9px;padding:5px}}
 @media(prefers-color-scheme:dark){:root{--ink:#edf2ff;--muted:#aeb8cc;--line:#2a3550;--blue:#86a0ff;--mint:#56dbb8;--bg:#0e1423;--pale:#202b4d}.top,.workspace,.card,.node,.step,.cap-card{background:#141c30;border-color:var(--line)}body{background:var(--bg);color:var(--ink)}.nav{color:#a9b4ca}.nav.open{background:#141c30}.brand{color:#f4f6ff}.bar,.console,.preview{background:#141c30;border-color:var(--line)}.file{color:#b7c2d8}.lang,.speed{background:#141c30;color:#edf2ff;border-color:#40506f}.lang option,.lang optgroup,.speed option{color:#edf2ff;background:#141c30}.codearea{background:#11182a}.nums{color:#66728c}textarea{color:#d9e2f6}.reset,.circle{background:#28334c;color:#c7d1e6}.console{background:#11182a}.console pre{color:#bdc9df}.stage{background-color:#10182a;background-image:radial-gradient(#34415a 1px,transparent 1px);border-color:var(--line)}.line{background:#3a4764}.node{border-color:#40506f}.node.active{background:#26345e;border-color:var(--blue)}.node.done{background:#173b37;border-color:#4d9f91}.note{color:#b3bed3}.note b{color:var(--ink)}.toptime span,.labels{color:#96a3bd}.track{background:#29344b}.card p{color:#bac5d9}.var,.chip{background:#222d45;color:#c1cbe1}.logic-summary{color:#bac5d9}.logic-summary strong{color:#aebdff}.focus,.detect,.badge{background:#222e53;border-color:#40558f;color:#aebdff}.languages .tiny,.hint{color:#9daac3}.step .num{background:#202b4d;color:#aebdff}.step p,.cap-card p,.section-head p,.foot-note,.faq-item p{color:#aeb8cc}.site-footer{border-color:var(--line)}.foot-links{color:#a9b4ca}.cta{background:#eef2ff;color:#18223b}.menu-btn{color:#edf2ff}}.lower{grid-template-columns:repeat(2,minmax(0,1fr))}.logic-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px}.logic-grid .logic,.logic-source{min-width:0}.main-logic-code{margin:0;min-height:150px;max-height:360px;overflow:auto;border-radius:9px;padding:13px 15px;background:#f6f8fc;color:#2b3852;font:12px/1.75 'DM Mono',monospace;white-space:pre;tab-size:2}.main-logic-empty{color:var(--muted);font:13px/1.6 Manrope,sans-serif;white-space:normal}.logic-grid .logic{grid-column:auto}@media(max-width:860px){.lower,.logic-grid{grid-template-columns:1fr}}@media(prefers-color-scheme:dark){.main-logic-code{background:#11182a;color:#d9e2f6}}.language-browser{margin:28px 0 16px;padding:24px;background:#101114;color:#f4f5f8;border:1px solid #282a30;border-radius:14px}.picker-heading{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:18px}.picker-heading h2{font-size:22px;letter-spacing:-.7px;margin:0 0 5px}.picker-heading p{margin:0;color:#a7aab4;font-size:12px}.picker-search{width:min(420px,48%);padding:12px 14px;border:1px solid #30323a;border-radius:9px;background:#0b0c0e;color:#f4f5f8;outline:none;font-size:12px}.picker-search:focus{border-color:#637cff;box-shadow:0 0 0 3px #637cff25}.picker-categories{display:flex;gap:5px;padding:4px;width:max-content;max-width:100%;overflow:auto;background:#202126;border-radius:9px;margin:0 auto 18px}.picker-category{background:transparent;color:#b9bbc4;padding:8px 12px;border-radius:7px;font-size:11px;font-weight:800;white-space:nowrap}.picker-category.active{background:#30323a;color:#fff;box-shadow:inset 0 0 0 1px #484b55}.language-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}.language-card{min-height:68px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 14px;border:1px solid #30323a;border-radius:11px;background:#191a1e;color:#f4f5f8;text-align:left;transition:background .15s,border-color .15s,transform .15s}.language-card:hover,.language-card.selected{background:#20232b;border-color:#6278ed;transform:translateY(-1px)}.language-card span:first-child{font-size:12px;font-weight:700}.language-icon{display:grid;place-items:center;min-width:31px;height:31px;padding:0 5px;border-radius:9px;background:#292d39;color:#aebcff;font:700 11px 'DM Mono'}.language-meta{display:block;margin-top:4px;color:#8f929c;font-size:9px;font-weight:500}.picker-empty{grid-column:1/-1;padding:22px;text-align:center;color:#a7aab4;font-size:12px}.workspace.ide-shell{grid-template-columns:minmax(0,1.12fr) minmax(340px,.88fr);margin-top:0;min-height:650px;overflow:hidden;background:#0b0c0e;color:#eff1f6;border:1px solid #292b31;border-radius:13px;box-shadow:0 18px 50px #0b0d1418}.workspace.ide-shell .editor{min-width:0;min-height:650px;border-right:1px solid #292b31;background:#0b0c0e}.ide-shell .bar{background:#101114;border-color:#292b31}.ide-shell .file{color:#e2e4ea}.ide-shell .file i{background:#6781ff}.ide-shell .lang{background:#191a1f;color:#f1f2f7;border-color:#333640}.ide-shell .lang option,.ide-shell .lang optgroup{background:#17191e;color:#f1f2f7}.ide-shell .detect{background:#1a1c22;border-color:#343740;color:#bbc5ff}.ide-shell .codearea{min-height:420px;background:#090a0c}.ide-shell .nums{color:#747988;font-size:12px;line-height:27px}.ide-shell #code{min-height:420px;background:transparent;color:#e3e6ed;font-size:13px;line-height:27px;caret-color:#89a0ff}.ide-shell .runbar{background:#101114;border-color:#292b31}.ide-shell .run{background:#5a71f2;box-shadow:none}.ide-shell .reset{background:#202228;color:#c6c9d3}.ide-shell .saved{color:#9195a2}.ide-shell .server-pill{color:#9195a2}.ide-side{min-width:0;display:flex;flex-direction:column;background:#0c0d10}.ide-tabs{height:45px;display:flex;align-items:stretch;overflow-x:auto;border-bottom:1px solid #292b31;background:#101114}.ide-tab{flex:0 0 auto;padding:0 13px;background:transparent;color:#9a9eaa;border-bottom:2px solid transparent;font-size:11px;font-weight:700;white-space:nowrap}.ide-tab.active{color:#f4f5f8;border-bottom-color:#7288ff}.side-panel{display:none;min-height:604px;max-height:740px;flex:1;overflow:auto}.side-panel.active{display:flex;flex-direction:column}.side-panel .console{min-height:100%;padding:16px;background:#0c0d10;border-top:0}.side-panel .chead{color:#9b9eaa}.side-panel .console pre{max-height:none;overflow:visible;color:#d4d8e2}.side-panel .input-panel{width:100%;min-height:100%;padding:18px;background:#0c0d10;color:#eef0f5;border-top:0}.side-panel .input-guidance{color:#9da1ae}.side-panel .input-title,.side-panel .input-hint{color:#a6a9b4}.side-panel .program-input{background:#14161a;color:#eff1f7;border-color:#363944}.side-panel .input-prompt{background:#1b2030;color:#e5e9f6}.side-panel .input-prompt.done{background:#152a25;color:#d8f2e8}.side-panel .input-message{color:#f0c15b}.feedback-view{padding:20px}.feedback-view h3{margin:0 0 6px;font-size:14px}.feedback-view p{margin:0 0 15px;color:#a2a6b2;font-size:11px;line-height:1.6}.feedback-form{display:grid;gap:10px}.feedback-form label{display:grid;gap:6px;color:#c4c7d0;font-size:10px;font-weight:700}.feedback-form select,.feedback-form textarea{width:100%;padding:10px 11px;border:1px solid #343741;border-radius:8px;outline:none;background:#14161a;color:#f1f2f7;font-size:11px}.feedback-form textarea{min-height:135px;resize:vertical;line-height:1.5}.feedback-form select:focus,.feedback-form textarea:focus{border-color:#657cff}.feedback-submit{justify-self:start;padding:9px 13px;border-radius:8px;background:#596ff0;color:#fff;font-size:11px;font-weight:800}.feedback-status{min-height:18px;color:#72d9b7;font-size:10px}.feedback-status.error{color:#f28b83}.trace-workspace{margin-top:18px;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}.trace-workspace .visual{min-width:0}.trace-workspace .stage{border-bottom-color:var(--line)}.code-completions{position:absolute;z-index:12;display:none;min-width:210px;max-width:290px;max-height:190px;overflow:auto;padding:4px;border:1px solid #414550;border-radius:8px;background:#191b20;box-shadow:0 10px 28px #0008}.code-completions.open{display:block}.completion-option{display:flex;width:100%;justify-content:space-between;gap:15px;padding:6px 8px;border-radius:5px;background:transparent;color:#e7e9ef;text-align:left;font:11px 'DM Mono'}.completion-option.active,.completion-option:hover{background:#173c5a;color:#8ecbff}.completion-kind{color:#9298a7;font-size:9px}.ide-shell .codearea{overflow:visible}.ide-shell .codearea #code{position:relative;z-index:1}.language-browser[hidden],.side-panel[hidden]{display:none!important}@media(max-width:1100px){.language-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:860px){.workspace.ide-shell{grid-template-columns:1fr}.workspace.ide-shell .editor{border-right:0;border-bottom:1px solid #292b31;min-height:510px}.ide-shell .codearea,.ide-shell #code{min-height:350px}.side-panel{min-height:500px}.picker-heading{align-items:stretch;flex-direction:column}.picker-search{width:100%}.trace-workspace{margin-top:14px}}@media(max-width:600px){.language-browser{padding:16px}.language-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.language-card{min-height:60px;padding:10px}.picker-heading h2{font-size:19px}.picker-categories{margin-left:0}.ide-tab{padding:0 10px;font-size:10px}.workspace.ide-shell .bar{align-items:flex-start;flex-direction:column;padding:10px 12px}.workspace.ide-shell .bar-actions{width:100%;justify-content:flex-start}.feedback-view{padding:14px}}.ide-shell .save-code{padding:7px 10px;border:1px solid #343740;border-radius:7px;background:#191a1f;color:#e3e5ec;font-size:10px;font-weight:800}.ide-shell .save-code:hover{border-color:#7288ff;color:#fff}
+#ioPanel.active{flex-direction:column}
+#ioPanel .input-mode{display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap;padding:13px 18px;border-bottom:1px solid #292c36;font-size:13px;color:#d6dbee;background:#111318}
+.input-mode label{cursor:pointer;display:flex;align-items:center;gap:7px}
+.input-mode input{accent-color:#748aff}
+.input-mode span,#rawPanel p{font-size:12px;color:#adb4c6;line-height:1.6}
+#rawPanel{padding:18px;color:#e5e9f8;background:#0c0d10;font-size:14px}
+#rawInput{display:block;margin:10px 0;min-height:200px;width:100%;padding:12px;color:#edf1ff;background:#14171d;border:1px solid #393e4c;border-radius:9px;font:14px/1.5 monospace;resize:vertical}
+#rawPanel button{margin-top:12px}
+#ioPanel .input-panel{display:block;min-height:0}
+#ioPanel [hidden],#stopRun[hidden]{display:none}
+#stopRun{color:#ffb1b1;background:#3b2029;border:1px solid #763948}
+#inputPrompts{max-height:162px;overflow:auto;overflow-wrap:anywhere}
+#inputPrompts .current{position:sticky;top:0;background:#1c2334}
+#programInput{min-height:64px;height:84px}
 </style>
 <style>
 @media(prefers-color-scheme:dark){
@@ -71,13 +85,23 @@
   <div class="editor">
     <div class="bar"><div class="file"><i></i><span id="file">main.py</span></div><div class="bar-actions"><button class="detect" id="detect" type="button">✦ Auto-detect</button><button class="detect" id="openBrowser" type="button" style="display:none">↗ Open preview</button><select class="lang" id="language" aria-label="Select programming language"><optgroup label="Web"><option value="html">HTML</option><option value="css">CSS</option></optgroup><optgroup label="Popular"><option value="python" selected>Python 3</option><option value="javascript">JavaScript</option><option value="typescript">TypeScript</option><option value="c">C</option><option value="cpp">C++</option><option value="java">Java</option><option value="go">Go</option></optgroup><optgroup label="Modern & mobile"><option value="kotlin">Kotlin · walkthrough only</option><option value="swift">Swift</option></optgroup><optgroup label="Scripting & data"><option value="ruby">Ruby</option><option value="php">PHP</option><option value="perl">Perl</option><option value="bash">Bash</option><option value="sql">SQL</option></optgroup></select></div></div>
     <div class="codearea"><div class="nums" id="nums"></div><textarea id="code" spellcheck="false" aria-label="Code editor" autocomplete="off"></textarea><div class="code-completions" id="codeCompletions" role="listbox" aria-label="Code suggestions"></div></div>
-    <div class="runbar"><button class="run" id="run" type="button">▶ Run &amp; trace</button><button class="reset" id="reset" type="button">↻ Reset</button><button class="save-code" id="saveCode" type="button">↓ Save</button><span class="saved" id="modeStatus">Python runs locally in your browser</span><span class="server-pill" id="serverStatus">● Checking backend…</span></div>
+    <div class="runbar"><button class="run" id="run" type="button">▶ Run &amp; trace</button><button class="reset" type="button" id="stopRun" hidden>■ Stop</button><button class="reset" id="reset" type="button">↻ Reset</button><button class="save-code" id="saveCode" type="button">↓ Save</button><span class="saved" id="modeStatus">Python runs locally in your browser</span><span class="server-pill" id="serverStatus">● Checking backend…</span></div>
     <div class="preview" id="previewWrap"><div class="chead"><span>Live preview</span><span style="color:#8792a8">Rendered in a sandboxed frame</span></div><iframe id="previewFrame" title="Live preview" sandbox="allow-scripts"></iframe></div>
   </div>
   <aside class="ide-side" aria-label="Code tools">
     <div class="ide-tabs" role="tablist" aria-label="Editor side panel"><button class="ide-tab active" type="button" data-panel="consolePanel" role="tab" aria-selected="true">▤ Console</button><button class="ide-tab" type="button" data-panel="ioPanel" role="tab" aria-selected="false">⇄ I/O</button><button class="ide-tab" type="button" data-panel="feedbackPanel" role="tab" aria-selected="false">♡ Feedback</button></div>
-    <div class="side-panel active" id="consolePanel" role="tabpanel"><div class="console"><div class="chead"><span>Console output</span><span class="ok" id="status">● Ready</span></div><pre id="output">Run your program to see its output here.</pre></div></div>
-    <div class="side-panel" id="ioPanel" role="tabpanel"><div class="input-panel show" id="inputPanel"><div class="input-head"><span class="input-title" id="inputTitle">Program input</span><span class="input-hint" id="inputHint">One value per line</span></div><div class="input-prompts" id="inputPrompts" aria-live="polite"></div><p class="input-guidance" id="inputGuidance">Enter answers below in the order your program reads them. TraceLab stores the lines separately and sends them as stdin when you run.</p><textarea class="program-input" id="programInput" spellcheck="false" placeholder="Your answer appears here one prompt at a time"></textarea><div class="input-actions" id="inputActions" style="display:flex"><button class="send-input" id="sendInput" type="button">Store answer &amp; next →</button></div><div class="input-message" id="inputMessage">Input is required. Enter the value before running the program.</div></div></div>
+    <div class="side-panel active" id="consolePanel" role="tabpanel"><div class="console"><div class="chead"><span>Console output</span><span class="ok" id="status">● Ready</span></div><pre id="output" aria-live="polite">Run your program to see its output here.</pre></div></div>
+    <div class="side-panel" id="ioPanel" role="tabpanel">
+      <div class="input-mode">
+        <label><input type="checkbox" id="rawMode"> Paste full stdin</label>
+        <span>For complex loops, blank lines or custom formats</span>
+      </div>
+      <div id="rawPanel" hidden>
+        <label for="rawInput">Standard input</label>
+        <textarea class="program-input" id="rawInput" spellcheck="false" placeholder="Paste all input lines in the order your program reads them"></textarea>
+        <p>Run &amp; trace sends these lines as entered, without type checks. They stay here for your next run.</p>
+        <button class="send-input" id="runRaw" type="button">▶ Run with stdin</button>
+      </div><div class="input-panel show" id="inputPanel"><div class="input-head"><span class="input-title" id="inputTitle">Program input</span><span class="input-hint" id="inputHint">One value per line</span></div><div class="input-prompts" id="inputPrompts" aria-live="polite"></div><p class="input-guidance" id="inputGuidance">Enter answers below in the order your program reads them. TraceLab stores the lines separately and sends them as stdin when you run.</p><textarea class="program-input" id="programInput" aria-label="Program input" aria-describedby="inputPrompts inputMessage" spellcheck="false" placeholder="Your answer appears here one prompt at a time"></textarea><div class="input-actions" id="inputActions" style="display:flex"><button class="send-input" id="sendInput" type="button">Store answer &amp; next →</button></div><div class="input-message" id="inputMessage" role="alert"></div></div></div>
     <div class="side-panel" id="feedbackPanel" role="tabpanel"><div class="feedback-view"><h3>Send feedback</h3><p>Tell us what worked or what should improve. Feedback is recorded in Render logs and emailed when SMTP is configured. Don’t include passwords, API keys, or private information.</p><form class="feedback-form" id="feedbackForm"><label for="feedbackCategory">Type of feedback<select id="feedbackCategory" required><option value="">Choose one…</option><option value="idea">Feature idea</option><option value="bug">Report a bug</option><option value="other">Something else</option></select></label><label for="feedbackRating">How was your experience? (optional)<select id="feedbackRating"><option value="">Skip rating</option><option value="1">1 · Poor</option><option value="2">2 · Fair</option><option value="3">3 · Okay</option><option value="4">4 · Good</option><option value="5">5 · Great</option></select></label><label for="feedbackMessage">Your feedback<textarea id="feedbackMessage" minlength="5" maxlength="1500" required placeholder="Share an idea or tell us what went wrong…"></textarea></label><button class="feedback-submit" type="submit">Send feedback</button><div class="feedback-status" id="feedbackStatus" role="status" aria-live="polite"></div></form></div></div>
   </aside>
 </section>
@@ -93,7 +117,7 @@
 <div class="languages"><span class="tiny" style="margin:0 4px 0 0">15 live · Kotlin walkthrough</span><span class="chip">HTML / CSS</span><span class="chip">Python</span><span class="chip">JavaScript</span><span class="chip">TypeScript</span><span class="chip">C / C++</span><span class="chip">Java / Go</span><span class="chip">Kotlin · trace only</span><span class="chip">Swift</span><span class="chip">Ruby / PHP</span><span class="chip">Perl / Bash</span><span class="chip">SQL</span></div>
 <p class="hint">Use <b>← →</b> to move through the generated trace, or press Play flow.</p>
 </main>
-<section class="steps" id="how-it-works"><div class="section-head"><h2>How it works</h2><p>TraceLab reads the structure of your source and builds a flow from the instructions it actually finds.</p></div><div class="step-grid"><div class="step"><span class="num">1</span><h3>Write or paste code</h3><p>Use the built-in example or paste your own program.</p></div><div class="step"><span class="num">2</span><h3>Choose a language</h3><p>Choose one of 15 live runtimes, or use Kotlin for a source walkthrough.</p></div><div class="step"><span class="num">3</span><h3>Analyze & visualize</h3><p>The flow is generated from your source instead of a fixed five-step story.</p></div></div></section>
+<section class="steps" id="how-it-works"><div class="section-head"><h2>How it works</h2><p>TraceLab reads the structure of your source and builds a flow from the instructions it actually finds.</p></div><div class="step-grid"><div class="step"><span class="num">1</span><h3>Write or paste code</h3><p>Use the built-in example or paste your own program.</p></div><div class="step"><span class="num">2</span><h3>Choose a language</h3><p>Choose one of 15 live runtimes, or use Kotlin for a source walkthrough.</p></div><div class="step"><span class="num">3</span><h3>Run & trace</h3><p>The flow is generated from your source instead of a fixed five-step story.</p></div></div></section>
 <section class="capabilities" id="capabilities"><div class="section-head"><h2>What actually runs</h2><p>Browser languages execute locally; hosted languages use the TraceLab backend.</p></div><div class="cap-grid"><div class="cap-card"><span class="badge">Live</span><h3>Python</h3><p>Runs in the browser with Pyodide.</p></div><div class="cap-card"><span class="badge">Live</span><h3>JavaScript</h3><p>Runs in a sandboxed browser frame.</p></div><div class="cap-card"><span class="badge">Live</span><h3>HTML &amp; CSS</h3><p>Rendered in the live preview.</p></div><div class="cap-card"><span class="badge">Hosted</span><h3>11 runtimes</h3><p>TypeScript, C, C++, Java, Go, Swift, Ruby, PHP, Perl, Bash and SQL run through TraceLab. Kotlin walkthroughs work, but Wandbox currently has no Kotlin compiler.</p></div></div></section>
 <section class="faq" id="faq"><div class="section-head"><h2>Frequently asked</h2></div><div class="faq-grid"><div class="faq-item"><h3>Does the flow use a fixed five-step algorithm?</h3><p>No. The number and meaning of timeline steps change with the source code.</p></div><div class="faq-item"><h3>Will every possible algorithm be understood perfectly?</h3><p>Not yet. The frontend provides a broad source-driven trace and recognizes common DSA patterns; exact runtime tracing for every language requires backend instrumentation.</p></div><div class="faq-item"><h3>Where does hosted code run?</h3><p>Hosted languages are sent to the TraceLab execution backend when you press Run.</p></div><div class="faq-item"><h3>Can I keep updating the public site?</h3><p>Yes. Replace and redeploy the HTML whenever you fix bugs or add features.</p></div></div></section>
 <footer class="site-footer"><div class="foot-top"><div class="brand"><div class="mark">&gt;_</div>TraceLab</div><nav class="foot-links"><a href="#playground">Playground</a><a href="#how-it-works">How it works</a><a href="#capabilities">What runs live</a><a href="#faq">FAQ</a></nav></div><p class="foot-note">TraceLab traces source structure across 16 languages and executes 15 runtimes live. © <span id="year"></span> · Built for people learning to read code.</p></footer>
@@ -128,8 +152,8 @@ sql:['main.sql',['SELECT 5 + 3 + 8 + 4 + 2 AS total;']]
 };
 const LANGUAGE_CATALOG=[
   {id:'html',name:'HTML',icon:'5',group:'Web',popular:true,runtime:'Browser preview'},
-  {id:'python',name:'Python',icon:'Py',group:'Popular',runtime:'Browser + Wandbox'},
-  {id:'javascript',name:'JavaScript',icon:'JS',group:'Popular',runtime:'Browser + Wandbox'},
+  {id:'python',name:'Python',icon:'Py',group:'Popular',runtime:'Browser'},
+  {id:'javascript',name:'JavaScript',icon:'JS',group:'Popular',runtime:'Browser'},
   {id:'java',name:'Java',icon:'☕',group:'Popular',runtime:'Wandbox'},
   {id:'c',name:'C',icon:'C',group:'Popular',runtime:'Wandbox'},
   {id:'cpp',name:'C++',icon:'C+',group:'Popular',runtime:'Wandbox'},
@@ -173,11 +197,42 @@ let sourceRevision=0,activeRunId=0,activeRunController=null;
 function esc(v){return String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;')}
 function lineCount(){const c=$('#code'),n=$('#nums');n.innerHTML=c.value.split('\n').map((_,i)=>i+1).join('<br>');n.style.transform=`translateY(${-c.scrollTop}px)`}
 function status(text,error=false){$('#status').textContent=text;$('#status').classList.toggle('error-status',error)}
-function invalidateCurrentRun(){sourceRevision++;if(activeRunController)activeRunController.abort()}
-function sourceChanged(){invalidateCurrentRun();$('#output').textContent='Code changed. Press Run & trace to compile and run the latest version.';status($('#run').disabled?'● Code changed while running · result will be discarded':'● Code changed · ready to run')}
+function invalidateCurrentRun(){
+  sourceRevision++;
+  if(activeRunController){
+    activeRunId++;
+    activeRunController.abort();
+    activeRunController=null;
+    setRunBusy(false);
+  }
+}
+function setRunBusy(busy){
+  $('#run').disabled=busy;
+  $('#stopRun').hidden=!busy;
+  $('#sendInput').disabled=busy||(!inputCollectionActive&&!stdinStored&&!inputPromptSteps.length);
+  $('#runRaw').disabled=busy;
+  $('#rawMode').disabled=busy;
+  $('#rawInput').disabled=busy;
+}
+function cancelRun(){
+  if(!activeRunController)return;
+  invalidateCurrentRun();
+  showSidePanel('consolePanel');
+  status('● Stopped');
+  $('#output').textContent='Run stopped. You can run the program again.';
+}
+let traceRefresh=null;
+function sourceChanged(){
+  const running=!!activeRunController;
+  invalidateCurrentRun();stop();hidePreview();
+  clearTimeout(traceRefresh);
+  traceRefresh=setTimeout(()=>{if(!activeRunController){step=0;steps=buildTrace($('#code').value);setFlow(currentKind);render();explainLogic();}},250);
+  $('#output').textContent=running?'The source changed while this run was in progress. Its result was discarded.':'Code changed. Press Run & trace to compile and run the latest version.';
+  status('● Code changed · ready to run');
+}
 function stop(){if(timer){clearInterval(timer);timer=null}$('#play').textContent='▶ Play flow';$('#play').classList.remove('playing')}
 function loadSample(){const c=codes[$('#language').value];if(!c)return;$('#file').textContent=c[0];$('#code').value=c[1].join('\n');lineCount()}
-function updateWeb(){const l=$('#language').value;const web=['html','css','javascript'].includes(l);$('#openBrowser').style.display=web?'inline-flex':'none';if(!['html','css'].includes(l))hidePreview();const text={html:'HTML renders in your browser',css:'CSS renders in your browser',javascript:'JavaScript runs locally in your browser',python:'Python runs locally in your browser'}[l]||'Live server execution via TraceLab backend';$('#modeStatus').textContent=text}
+function updateWeb(){const l=$('#language').value;const web=['html','css','javascript'].includes(l);$('#openBrowser').style.display=web?'inline-flex':'none';if(!['html','css'].includes(l))hidePreview();const text={html:'HTML renders in your browser',css:'CSS renders in your browser',javascript:'JavaScript runs locally in your browser',python:'Python runs locally in your browser',kotlin:'Kotlin supports walkthroughs only'}[l]||'Live server execution via TraceLab backend';$('#modeStatus').textContent=text}
 function showSidePanel(panelId){document.querySelectorAll('.ide-tab').forEach(tab=>{const active=tab.dataset.panel===panelId;tab.classList.toggle('active',active);tab.setAttribute('aria-selected',String(active))});document.querySelectorAll('.side-panel').forEach(panel=>panel.classList.toggle('active',panel.id===panelId))}
 function setInputTabAttention(active){const tab=document.querySelector('.ide-tab[data-panel="ioPanel"]');if(!tab)return;tab.classList.toggle('needs-input',active);if(active)tab.setAttribute('aria-label','I/O tab. Input needed. Type a value and press Enter.');else tab.removeAttribute('aria-label')}
 async function submitFeedback(event){event.preventDefault();const statusEl=$('#feedbackStatus'),button=$('.feedback-submit'),message=$('#feedbackMessage').value.trim();statusEl.classList.remove('error');statusEl.textContent='Sending…';button.disabled=true;try{const response=await fetch(TRACE_BACKEND+'/api/feedback',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({category:$('#feedbackCategory').value,rating:$('#feedbackRating').value?Number($('#feedbackRating').value):null,message})});const data=await response.json().catch(()=>({}));if(!response.ok||!data.ok)throw new Error(data.error||'Feedback could not be sent. Try again shortly.');statusEl.textContent=data.message;$('#feedbackForm').reset()}catch(error){statusEl.textContent=error.message;statusEl.classList.add('error')}finally{button.disabled=false}}
@@ -186,22 +241,22 @@ function hideCompletions(){const box=$('#codeCompletions');box.classList.remove(
 function paintCompletions(){const box=$('#codeCompletions');box.innerHTML=completionItems.map((item,index)=>`<button class="completion-option ${index===completionIndex?'active':''}" type="button" role="option" aria-selected="${index===completionIndex}" data-index="${index}"><span>${esc(item)}</span><span class="completion-kind">${index===0?'insert':'suggestion'}</span></button>`).join('');box.querySelectorAll('.completion-option').forEach(option=>option.addEventListener('mousedown',event=>event.preventDefault()));box.querySelectorAll('.completion-option').forEach(option=>option.addEventListener('click',()=>acceptCompletion(Number(option.dataset.index))))}
 function updateCompletions(){const editor=$('#code'),box=$('#codeCompletions'),before=editor.value.slice(0,editor.selectionStart),match=before.match(/[A-Za-z_$][\w$]*$/);if(!match||match[0].length<2){hideCompletions();return}completionItems=completionCandidates(match[0]);completionIndex=0;if(!completionItems.length){hideCompletions();return}const line=before.split('\n').length-1,column=match.index;box.style.top=Math.max(8,16+line*27-editor.scrollTop+22)+'px';box.style.left=Math.min(editor.clientWidth-220,58+column*7.8)+'px';box.classList.add('open');paintCompletions()}
 function acceptCompletion(index=completionIndex){const editor=$('#code'),before=editor.value.slice(0,editor.selectionStart),after=editor.value.slice(editor.selectionStart),match=before.match(/[A-Za-z_$][\w$]*$/);if(!match||!completionItems[index])return;const insertion=completionItems[index],start=before.length-match[0].length;editor.setRangeText(insertion,before.length-match[0].length,editor.selectionStart,'end');hideCompletions();editor.dispatchEvent(new Event('input',{bubbles:true}));editor.focus()}
-function handleEditorKeys(event){const box=$('#codeCompletions');if(box.classList.contains('open')){if(event.key==='ArrowDown'||event.key==='ArrowUp'){event.preventDefault();completionIndex=(completionIndex+(event.key==='ArrowDown'?1:completionItems.length-1))%completionItems.length;paintCompletions();return}if(event.key==='Enter'||event.key==='Tab'){event.preventDefault();acceptCompletion();return}if(event.key==='Escape'){hideCompletions();return}}if(event.key==='Tab'){event.preventDefault();const editor=$('#code');editor.setRangeText('  ',editor.selectionStart,editor.selectionEnd,'end');editor.dispatchEvent(new Event('input',{bubbles:true}))}}
+function handleEditorKeys(event){if(event.isComposing||event.ctrlKey||event.metaKey)return;const box=$('#codeCompletions');if(box.classList.contains('open')){if(event.key==='ArrowDown'||event.key==='ArrowUp'){event.preventDefault();completionIndex=(completionIndex+(event.key==='ArrowDown'?1:completionItems.length-1))%completionItems.length;paintCompletions();return}if(event.key==='Enter'||event.key==='Tab'){event.preventDefault();acceptCompletion();return}if(event.key==='Escape'){hideCompletions();return}}if(event.key==='Tab'){event.preventDefault();const editor=$('#code');editor.setRangeText('  ',editor.selectionStart,editor.selectionEnd,'end');editor.dispatchEvent(new Event('input',{bubbles:true}))}}
 function buildDoc(lang,code){if(lang==='html')return /<html[\s>]/i.test(code)?code:`<!doctype html><html><head><meta charset="utf-8"><title>TraceLab</title></head><body>${code}</body></html>`;if(lang==='css')return `<!doctype html><html><head><meta charset="utf-8"><style>${code}</style></head><body><h1>TraceLab Preview</h1><p>CSS preview</p><button>Sample</button></body></html>`;if(lang==='javascript')return `<!doctype html><html><body><p style="font:14px sans-serif">JavaScript sandbox preview. Check the console for logs.</p><script>${code.replace(/<\/script/gi,'<\\/script')}<\/script></body></html>`;return code}
 function renderPreview(lang,code){$('#previewWrap').style.display='block';$('#previewFrame').srcdoc=buildDoc(lang,code)}
-function hidePreview(){$('#previewWrap').style.display='none';$('#previewFrame').srcdoc='about:blank'}
+function hidePreview(){const wrap=$('#previewWrap');if(wrap.style.display==='block'){$('#previewFrame').onload=null;$('#previewFrame').srcdoc='';}wrap.style.display='none'}
 function saveCode(){const blob=new Blob([$('#code').value],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=$('#file').textContent||`main.${EXT[$('#language').value]||'txt'}`;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function makeStep(name,line,note,insight,vars,kind='generic'){return{name,line,note,insight,vars,kind}}
 function extractNumbers(code){const ms=[...code.matchAll(/\[[^\]]*?(-?\d+(?:\s*,\s*-?\d+)+)[^\]]*\]/g)];for(const m of ms){const a=m[1].split(',').map(Number).filter(Number.isFinite);if(a.length)return a}const m=code.match(/\{\s*(-?\d+(?:\s*,\s*-?\d+)+)\s*\}/);return m?m[1].split(',').map(Number).filter(Number.isFinite):[]}
 function extractTarget(code){for(const r of [/target\s*=\s*(-?\d+)/i,/key\s*=\s*(-?\d+)/i,/search(?:Value|For)?\s*=\s*(-?\d+)/i]){const m=code.match(r);if(m)return Number(m[1])}return null}
-function classifyLine(t){if(!t)return['other','Execute'];if(/\b(class|interface)\b/.test(t))return['class','Class'];if(/\b(def|function|func|fun)\b/.test(t)||/\bmain\s*\(/.test(t))return['function','Function'];if(/\b(if|else\s+if|elif|else|switch|case|when)\b/.test(t))return['decision','Decision'];if(/\b(for|while|foreach|do)\b/.test(t))return['loop','Loop'];if(/\b(return|throw|break|continue)\b/.test(t))return['return','Return'];if(/\b(push|pop|enqueue|dequeue|append|remove|offer|poll)\b/.test(t))return['data','Data op'];if(/\b(read|input|scanf|cin|getline|prompt|readline|input\s*\()\b/i.test(t))return['input','Input'];if(/\b(print|println|printf|cout|console\.log|echo|puts|write|select\b|SELECT\b)\b/i.test(t))return['output','Output'];if(/==|!=|<=|>=|<|>/.test(t))return['compare','Compare'];if(/\b([A-Za-z_$][\w$]*)\s*(?:\+\+|--|[+\-*\/%]?=)/.test(t))return['update','Update'];if(/[=]/.test(t))return['assign','Assign'];return['other','Execute']}
+function classifyLine(t){if(!t||/^\s*(?:#|\/\/|\/\*|\*\/|import\b|package\b|using\s+namespace\b)/.test(t))return['other','Execute'];if(/\b(class|interface)\b/.test(t))return['class','Class'];if(/\b(def|function|func|fun)\b/.test(t)||/\bmain\s*\(/.test(t))return['function','Function'];if(/\b(if|else\s+if|elif|else|switch|case|when)\b/.test(t))return['decision','Decision'];if(/\b(for|while|foreach|do)\b/.test(t))return['loop','Loop'];if(/\b(return|throw|break|continue)\b/.test(t))return['return','Return'];if(/\b(push|pop|enqueue|dequeue|append|remove|offer|poll)\b/.test(t))return['data','Data op'];if(/\b(read|input|scanf|cin|getline|prompt|readline|next(?:Int|Double|Float|Long|Short|Byte|Boolean|Line)|input\s*\()\b/i.test(t))return['input','Input'];if(/\b(print|println|printf|cout|console\.log|echo|puts|write|select\b|SELECT\b)\b/i.test(t))return['output','Output'];if(/==|!=|<=|>=|<|>/.test(t))return['compare','Compare'];if(/\b([A-Za-z_$][\w$]*)\s*(?:\+\+|--|[+\-*\/%]?=)/.test(t))return['update','Update'];if(/[=]/.test(t))return['assign','Assign'];return['other','Execute']}
 function detectKind(code){const l=code.toLowerCase();if(/bubble\s*sort|bubblesort/.test(l))return'bubble';if(/selection\s*sort|selectionsort/.test(l))return'selection';if(/insertion\s*sort|insertionsort/.test(l))return'insertion';if(/binary\s*search|binarysearch/.test(l))return'binary';if(/linear\s*search|linearsearch/.test(l))return'linear';if(/\b(stack)\b/.test(l)&&/push|pop/.test(l))return'stack';if(/\b(queue)\b/.test(l)&&/enqueue|dequeue|offer|poll/.test(l))return'queue';if(/linked\s*list|linkedlist/.test(l))return'linked';if(/binary\s*tree|treenode/.test(l))return'tree';if(/\bbfs\b|breadth\s*first|\bdfs\b|depth\s*first/.test(l))return'graph';return'generic'}
-function dsaTrace(code,kind){const arr=extractNumbers(code);if(!arr.length)return null;const result=[];if(kind==='bubble'||kind==='selection'||kind==='insertion'){let a=[...arr];result.push(makeStep(`Start ${kind[0].toUpperCase()+kind.slice(1)} Sort`,'start',`<b>Start</b> — ${LABELS[$('#language').value]||'program'} contains a ${kind} sort pattern.`,`<strong>Data found.</strong> Working with [${a.join(', ')}].`,`<span class="var"><b>array</b> = [${a.join(', ')}]</span>`,kind));if(kind==='bubble'){for(let i=0;i<a.length-1;i++){let changed=false;for(let j=0;j<a.length-1-i;j++){result.push(makeStep(`Compare ${a[j]} and ${a[j+1]}`,'comparison',`<b>Compare</b> — adjacent values ${a[j]} and ${a[j+1]}.`,`<strong>Comparison.</strong> Check whether the left value should move right.`,`<span class="var"><b>left</b> = ${a[j]}</span><span class="var"><b>right</b> = ${a[j+1]}</span><span class="var"><b>array</b> = [${a.join(', ')}]</span>`,kind));if(a[j]>a[j+1]){[a[j],a[j+1]]=[a[j+1],a[j]];changed=true;result.push(makeStep(`Swap ${a[j+1]} and ${a[j]}`,'swap','<b>Swap</b> — the larger value moves right.','<strong>Array changed.</strong> The current pair was out of order.',`<span class="var"><b>array</b> = [${a.join(', ')}]</span>`,kind))}}if(!changed)break}}else if(kind==='selection'){for(let i=0;i<a.length-1;i++){let min=i;result.push(makeStep(`Find minimum for index ${i}`,'loop',`<b>Scan</b> — search the remaining section for the smallest value.`,`<strong>Minimum search.</strong> Current candidate is ${a[min]}.`,`<span class="var"><b>array</b> = [${a.join(', ')}]</span><span class="var"><b>min</b> = ${a[min]}</span>`,kind));for(let j=i+1;j<a.length;j++){if(a[j]<a[min])min=j;result.push(makeStep('Compare candidate','comparison',`<b>Compare</b> — ${a[j]} against current minimum ${a[min]}.`,`<strong>Minimum selection.</strong> Keep the smaller candidate.`,`<span class="var"><b>candidate</b> = ${a[j]}</span><span class="var"><b>min</b> = ${a[min]}</span>`,kind))}if(min!==i){[a[i],a[min]]=[a[min],a[i]];result.push(makeStep('Place minimum','update','<b>Update</b> — place the minimum into its final position.','<strong>Array changed.</strong> One more position is fixed.',`<span class="var"><b>array</b> = [${a.join(', ')}]</span>`,kind))}}}else{for(let i=1;i<a.length;i++){const key=a[i];let j=i-1;result.push(makeStep(`Select ${key}`,'loop',`<b>Select</b> — choose ${key} as the insertion key.`,`<strong>Insertion.</strong> Compare the key with the sorted left portion.`,`<span class="var"><b>key</b> = ${key}</span><span class="var"><b>array</b> = [${a.join(', ')}]</span>`,kind));while(j>=0&&a[j]>key){a[j+1]=a[j];result.push(makeStep(`Shift ${a[j]}`,'shift',`<b>Shift</b> — move ${a[j]} one position right.`,`<strong>Shift.</strong> Make room for the key.`,`<span class="var"><b>array</b> = [${a.join(', ')}]</span>`,kind));j--}a[j+1]=key;result.push(makeStep(`Insert ${key}`,'update','<b>Update</b> — insert the key into the sorted section.','<strong>Insertion complete.</strong>',`<span class="var"><b>array</b> = [${a.join(', ')}]</span>`,kind))}}result.push(makeStep('Sorted array','output',`<b>Output</b> — final array is [${a.join(', ')}].`,`<strong>Sorting complete.</strong> The generated trace followed the values found in your source.`,`<span class="var"><b>sorted</b> = [${a.join(', ')}]</span>`,kind));return result}
-if(kind==='binary'||kind==='linear'){const target=extractTarget(code);if(target===null)return null;const a=[...arr].sort((x,y)=>x-y);const result2=[makeStep(`Start ${kind==='binary'?'Binary':'Linear'} Search`,'start','<b>Start</b> — a search pattern was detected.',`<strong>Target ${target}.</strong> Search in [${a.join(', ')}].`,`<span class="var"><b>array</b> = [${a.join(', ')}]</span><span class="var"><b>target</b> = ${target}</span>`,kind)];if(kind==='binary'){let lo=0,hi=a.length-1;while(lo<=hi){const mid=Math.floor((lo+hi)/2);result2.push(makeStep(`Check middle ${a[mid]}`,'search',`<b>Check</b> — low=${lo}, mid=${mid}, high=${hi}.`,`<strong>Binary search.</strong> Compare ${a[mid]} with target ${target}.`,`<span class="var"><b>low</b> = ${lo}</span><span class="var"><b>mid</b> = ${mid}</span><span class="var"><b>high</b> = ${hi}</span>`,kind));if(a[mid]===target){result2.push(makeStep('Target found','return',`<b>Found</b> — ${target} is at index ${mid}.`,`<strong>Search complete.</strong>`, `<span class="var"><b>index</b> = ${mid}</span>`,kind));return result2}if(a[mid]<target)lo=mid+1;else hi=mid-1}result2.push(makeStep('Target not found','return',`<b>Finish</b> — ${target} is not present.`,`<strong>Search complete.</strong>`,`<span class="var"><b>found</b> = false</span>`,kind));return result2}else{for(let i=0;i<a.length;i++){result2.push(makeStep(`Check index ${i}`,'search',`<b>Read</b> — compare ${a[i]} with target ${target}.`,`<strong>Linear search.</strong> One element is checked at a time.`,`<span class="var"><b>index</b> = ${i}</span><span class="var"><b>value</b> = ${a[i]}</span>`,kind));if(a[i]===target){result2.push(makeStep('Target found','return',`<b>Found</b> — ${target} is at index ${i}.`,`<strong>Search complete.</strong>`,`<span class="var"><b>index</b> = ${i}</span>`,kind));return result2}}result2.push(makeStep('Target not found','return',`<b>Finish</b> — ${target} is not present.`,`<strong>Search complete.</strong>`,`<span class="var"><b>found</b> = false</span>`,kind));return result2}}
+function dsaTrace(code,kind){const arr=extractNumbers(code);if(!arr.length||arr.length>64)return null;const result=[];if(kind==='bubble'||kind==='selection'||kind==='insertion'){let a=[...arr];result.push(makeStep(`Start ${kind[0].toUpperCase()+kind.slice(1)} Sort`,'start',`<b>Start</b> — ${LABELS[$('#language').value]||'program'} contains a ${kind} sort pattern.`,`<strong>Data found.</strong> Working with [${a.join(', ')}].`,`<span class="var"><b>array</b> = [${a.join(', ')}]</span>`,kind));if(kind==='bubble'){for(let i=0;i<a.length-1;i++){let changed=false;for(let j=0;j<a.length-1-i;j++){result.push(makeStep(`Compare ${a[j]} and ${a[j+1]}`,'comparison',`<b>Compare</b> — adjacent values ${a[j]} and ${a[j+1]}.`,`<strong>Comparison.</strong> Check whether the left value should move right.`,`<span class="var"><b>left</b> = ${a[j]}</span><span class="var"><b>right</b> = ${a[j+1]}</span><span class="var"><b>array</b> = [${a.join(', ')}]</span>`,kind));if(a[j]>a[j+1]){[a[j],a[j+1]]=[a[j+1],a[j]];changed=true;result.push(makeStep(`Swap ${a[j+1]} and ${a[j]}`,'swap','<b>Swap</b> — the larger value moves right.','<strong>Array changed.</strong> The current pair was out of order.',`<span class="var"><b>array</b> = [${a.join(', ')}]</span>`,kind))}}if(!changed)break}}else if(kind==='selection'){for(let i=0;i<a.length-1;i++){let min=i;result.push(makeStep(`Find minimum for index ${i}`,'loop',`<b>Scan</b> — search the remaining section for the smallest value.`,`<strong>Minimum search.</strong> Current candidate is ${a[min]}.`,`<span class="var"><b>array</b> = [${a.join(', ')}]</span><span class="var"><b>min</b> = ${a[min]}</span>`,kind));for(let j=i+1;j<a.length;j++){if(a[j]<a[min])min=j;result.push(makeStep('Compare candidate','comparison',`<b>Compare</b> — ${a[j]} against current minimum ${a[min]}.`,`<strong>Minimum selection.</strong> Keep the smaller candidate.`,`<span class="var"><b>candidate</b> = ${a[j]}</span><span class="var"><b>min</b> = ${a[min]}</span>`,kind))}if(min!==i){[a[i],a[min]]=[a[min],a[i]];result.push(makeStep('Place minimum','update','<b>Update</b> — place the minimum into its final position.','<strong>Array changed.</strong> One more position is fixed.',`<span class="var"><b>array</b> = [${a.join(', ')}]</span>`,kind))}}}else{for(let i=1;i<a.length;i++){const key=a[i];let j=i-1;result.push(makeStep(`Select ${key}`,'loop',`<b>Select</b> — choose ${key} as the insertion key.`,`<strong>Insertion.</strong> Compare the key with the sorted left portion.`,`<span class="var"><b>key</b> = ${key}</span><span class="var"><b>array</b> = [${a.join(', ')}]</span>`,kind));while(j>=0&&a[j]>key){a[j+1]=a[j];result.push(makeStep(`Shift ${a[j]}`,'shift',`<b>Shift</b> — move ${a[j]} one position right.`,`<strong>Shift.</strong> Make room for the key.`,`<span class="var"><b>array</b> = [${a.join(', ')}]</span>`,kind));j--}a[j+1]=key;result.push(makeStep(`Insert ${key}`,'update','<b>Update</b> — insert the key into the sorted section.','<strong>Insertion complete.</strong>',`<span class="var"><b>array</b> = [${a.join(', ')}]</span>`,kind))}}result.push(makeStep('Sorted array','output',`<b>Output</b> — final array is [${a.join(', ')}].`,`<strong>Sorting complete.</strong> The generated trace followed the values found in your source.`,`<span class="var"><b>sorted</b> = [${a.join(', ')}]</span>`,kind));return result}
+if(kind==='binary'||kind==='linear'){const target=extractTarget(code);if(target===null)return null;const a=[...arr];if(kind==='binary'&&a.some((v,i)=>i>0&&v<a[i-1]))return null;const result2=[makeStep(`Start ${kind==='binary'?'Binary':'Linear'} Search`,'start','<b>Start</b> — a search pattern was detected.',`<strong>Target ${target}.</strong> Search in [${a.join(', ')}].`,`<span class="var"><b>array</b> = [${a.join(', ')}]</span><span class="var"><b>target</b> = ${target}</span>`,kind)];if(kind==='binary'){let lo=0,hi=a.length-1;while(lo<=hi){const mid=Math.floor((lo+hi)/2);result2.push(makeStep(`Check middle ${a[mid]}`,'search',`<b>Check</b> — low=${lo}, mid=${mid}, high=${hi}.`,`<strong>Binary search.</strong> Compare ${a[mid]} with target ${target}.`,`<span class="var"><b>low</b> = ${lo}</span><span class="var"><b>mid</b> = ${mid}</span><span class="var"><b>high</b> = ${hi}</span>`,kind));if(a[mid]===target){result2.push(makeStep('Target found','return',`<b>Found</b> — ${target} is at index ${mid}.`,`<strong>Search complete.</strong>`, `<span class="var"><b>index</b> = ${mid}</span>`,kind));return result2}if(a[mid]<target)lo=mid+1;else hi=mid-1}result2.push(makeStep('Target not found','return',`<b>Finish</b> — ${target} is not present.`,`<strong>Search complete.</strong>`,`<span class="var"><b>found</b> = false</span>`,kind));return result2}else{for(let i=0;i<a.length;i++){result2.push(makeStep(`Check index ${i}`,'search',`<b>Read</b> — compare ${a[i]} with target ${target}.`,`<strong>Linear search.</strong> One element is checked at a time.`,`<span class="var"><b>index</b> = ${i}</span><span class="var"><b>value</b> = ${a[i]}</span>`,kind));if(a[i]===target){result2.push(makeStep('Target found','return',`<b>Found</b> — ${target} is at index ${i}.`,`<strong>Search complete.</strong>`,`<span class="var"><b>index</b> = ${i}</span>`,kind));return result2}}result2.push(makeStep('Target not found','return',`<b>Finish</b> — ${target} is not present.`,`<strong>Search complete.</strong>`,`<span class="var"><b>found</b> = false</span>`,kind));return result2}}
 if(kind==='stack'||kind==='queue'){const result3=[makeStep(`Start ${kind}`,'start',`<b>Start</b> — ${kind} operations are present in the source.`,`<strong>Data structure.</strong> Follow the push/pop or enqueue/dequeue operations.`,`<span class="var"><b>${kind}</b> = []</span>`,kind)];const data=[];for(const v of arr){data.push(v);result3.push(makeStep(kind==='stack'?`Push ${v}`:`Enqueue ${v}`,kind==='stack'?'push':'enqueue',`<b>${kind==='stack'?'Push':'Enqueue'}</b> — ${v} enters the structure.`,`<strong>State update.</strong> The ${kind} now contains [${data.join(', ')}].`,`<span class="var"><b>${kind}</b> = [${data.join(', ')}]</span>`,kind))}if(data.length){const v=kind==='stack'?data.pop():data.shift();result3.push(makeStep(kind==='stack'?`Pop ${v}`:`Dequeue ${v}`,kind==='stack'?'pop':'dequeue',`<b>${kind==='stack'?'Pop':'Dequeue'}</b> — ${v} leaves the structure.`,`<strong>State update.</strong>`,`<span class="var"><b>${kind}</b> = [${data.join(', ')}]</span>`,kind))}return result3}return null}
 function simpleAssignment(line){const clean=line.trim().replace(/;\s*$/,'');const m=clean.match(/^(?:(?:final|const|let|var|int|long|short|byte|float|double|boolean|char|String|auto)\s+)*([A-Za-z_$][\w$]*)\s*(\+=|-=|\*=|\/=|%=|=)\s*(.*?)\s*$/);if(m)return{name:m[1],operator:m[2],expr:m[3]};const inc=clean.match(/^(?:\+\+|--)?([A-Za-z_$][\w$]*)(\+\+|--)?$/);return inc&&(inc[0].startsWith('++')||inc[0].startsWith('--')||inc[2])?{name:inc[1],operator:inc[0].startsWith('++')?'++':inc[0].startsWith('--')?'--':inc[2],expr:'1'}:null}
 function numberValue(value,known){if(/^-?\d+(?:\.\d+)?$/.test(value))return Number(value);return known.has(value)?known.get(value):null}
-function explainAssignment(line,n,known,lines,index){const item=simpleAssignment(line);if(!item)return null;const name=item.name,expr=item.expr.trim(),operator=item.operator;let message;if(operator==='++'||operator==='--'){const before=known.get(name);if(before!==undefined)known.set(name,before+(operator==='++'?1:-1));message=name+(operator==='++'?' increases':' decreases')+' by 1 for the next step.';return'Line '+n+': '+message}if(operator!== '='){const before=known.get(name),rhs=numberValue(expr,known);if(typeof before==='number'&&rhs!==null){const val=operator==='+='?before+rhs:operator==='-='?before-rhs:operator==='*='?before*rhs:operator==='/='?(rhs===0?null:before/rhs):(rhs===0?null:before%rhs);if(val!==null){known.set(name,val);message=name+' changes from '+String(before)+' to '+String(val)+' by '+operator[0]+' '+String(rhs)+'.'}}if(!message){known.delete(name);if(operator==='+='&&/^["\']\s*["\']$/.test(expr))message=name+' adds a space to the text it already holds.';else if(operator==='+='&&/^[A-Za-z_$][\w$]*(?:\[[^\]]+\])?$/.test(expr))message=name+' appends the current value of '+expr+' to the value already stored in '+name+'.';else message=name+' is updated using '+operator[0]+' '+expr+'.'}return'Line '+n+': '+message}const calc=expr.match(/^([A-Za-z_$][\w$]*|-?\d+(?:\.\d+)?)\s*([+\-*\/%])\s*([A-Za-z_$][\w$]*|-?\d+(?:\.\d+)?)$/);if(calc){const x=numberValue(calc[1],known),y=numberValue(calc[3],known);if(x!==null&&y!==null){const val=calc[2]==='+'?x+y:calc[2]==='-'?x-y:calc[2]==='*'?x*y:calc[2]==='/'?(y===0?null:x/y):(y===0?null:x%y);if(val!==null){known.set(name,val);message=String(x)+' '+calc[2]+' '+String(y)+' = '+String(val)+', so '+name+' becomes '+String(val)+'.'}}}if(!message&&/^-?\d+(?:\.\d+)?$/.test(expr)){known.set(name,Number(expr));message=name+' is set to '+expr+'.'}if(!message&&/^[A-Za-z_$][\w$]*$/.test(expr)){const v=known.get(expr);known.has(expr)?known.set(name,v):known.delete(name);message=name+' gets '+expr+'’s current value'+(v!==undefined?' ('+String(v)+')':'')+'.';const prev=index>0?simpleAssignment(lines[index-1]):null,next=index+1<lines.length?simpleAssignment(lines[index+1]):null;if(prev&&next&&prev.operator==='='&&next.operator==='='&&prev.expr===name&&next.name===expr&&next.expr===prev.name)message='Swap step: '+name+' = '+expr+' copies '+expr+'’s value into '+name+'. '+prev.name+' keeps '+name+'’s original value for the last step.'}if(!message){known.delete(name);message=name+' receives a value from this operation.'}return'Line '+n+': '+message}
+function explainAssignment(line,n,known,lines,index){const item=simpleAssignment(line);if(!item)return null;const name=item.name,expr=item.expr.trim(),operator=item.operator;let message;if(operator==='++'||operator==='--'){const before=known.get(name);if(before!==undefined)known.set(name,before+(operator==='++'?1:-1));message=name+(operator==='++'?' increases':' decreases')+' by 1 for the next step.';return'Line '+n+': '+message}if(operator!== '='){const before=known.get(name),rhs=numberValue(expr,known);if(typeof before==='number'&&rhs!==null){const val=operator==='+='?before+rhs:operator==='-='?before-rhs:operator==='*='?before*rhs:operator==='/='?(rhs===0?null:before/rhs):(rhs===0?null:before%rhs);if(val!==null){known.set(name,val);message=name+' changes from '+String(before)+' to '+String(val)+' by '+operator[0]+' '+String(rhs)+'.'}}if(!message){known.delete(name);if(operator==='+='&&/^["\']\s*["\']$/.test(expr))message=name+' adds a space to the text it already holds.';else if(operator==='+='&&/^[A-Za-z_$][\w$]*(?:\[[^\]]+\])?$/.test(expr))message=name+' adds the current value of '+expr+' to its existing value.';else message=name+' is updated using '+operator[0]+' '+expr+'.'}return'Line '+n+': '+message}const calc=expr.match(/^([A-Za-z_$][\w$]*|-?\d+(?:\.\d+)?)\s*([+\-*\/%])\s*([A-Za-z_$][\w$]*|-?\d+(?:\.\d+)?)$/);if(calc){const x=numberValue(calc[1],known),y=numberValue(calc[3],known);if(x!==null&&y!==null){const val=calc[2]==='+'?x+y:calc[2]==='-'?x-y:calc[2]==='*'?x*y:calc[2]==='/'?(y===0?null:x/y):(y===0?null:x%y);if(val!==null){known.set(name,val);message=String(x)+' '+calc[2]+' '+String(y)+' = '+String(val)+', so '+name+' becomes '+String(val)+'.'}}}if(!message&&/^-?\d+(?:\.\d+)?$/.test(expr)){known.set(name,Number(expr));message=name+' is set to '+expr+'.'}if(!message&&/^[A-Za-z_$][\w$]*$/.test(expr)){const v=known.get(expr);known.has(expr)?known.set(name,v):known.delete(name);message=name+' gets '+expr+'’s current value'+(v!==undefined?' ('+String(v)+')':'')+'.';const prev=index>0?simpleAssignment(lines[index-1]):null,next=index+1<lines.length?simpleAssignment(lines[index+1]):null;if(prev&&next&&prev.operator==='='&&next.operator==='='&&prev.expr===name&&next.name===expr&&next.expr===prev.name)message='Swap step: '+name+' = '+expr+' copies '+expr+'’s value into '+name+'. '+prev.name+' keeps '+name+'’s original value for the last step.'}if(!message){known.delete(name);message=name+' receives a value from this operation.'}return'Line '+n+': '+message}
 function inlineArithmetic(text,known){const clean=text.replace(/"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'/g,' ');const m=clean.match(/(-?\d+(?:\.\d+)?|[A-Za-z_$][\w$]*)\s*([+\-*\/%])\s*(-?\d+(?:\.\d+)?|[A-Za-z_$][\w$]*)/);if(!m)return null;const a=numberValue(m[1],known),b=numberValue(m[3],known);if(a===null||b===null)return null;const result=m[2]==='+'?a+b:m[2]==='-'?a-b:m[2]==='*'?a*b:m[2]==='/'?(b===0?null:a/b):(b===0?null:a%b);return result===null?null:String(a)+' '+m[2]+' '+String(b)+' = '+String(result)}
 function isMarkupLine(text){return $('#language').value.toLowerCase()==='html'&&(/^\s*<!doctype\b/i.test(text)||/<\/?[A-Za-z][^>]*>/.test(text))}
 function isImportantAssignment(text){const item=simpleAssignment(text);if(!item)return false;if(item.operator!=='=')return true;const value=item.expr.trim();return /^-?\d+(?:\.\d+)?$/.test(value)||/^[A-Za-z_$][\w$]*$/.test(value)||/^([A-Za-z_$][\w$]*|-?\d+(?:\.\d+)?)\s*[+\-*\/%]\s*([A-Za-z_$][\w$]*|-?\d+(?:\.\d+)?)$/.test(value)}
@@ -210,7 +265,7 @@ function universalTrace(code){const lines=code.split('\n'),result=[makeStep('Sta
 function buildTrace(code){currentKind=detectKind(code);const dsa=dsaTrace(code,currentKind);return dsa&&dsa.length?dsa:universalTrace(code)}
 function setFlow(kind){const maps={generic:[['Start','⚡'],['Analyze','◆'],['Process','?'],['Update','↔'],['Output','✓']],bubble:[['Start','⚡'],['Compare','⇄'],['Check','?'],['Swap','↔'],['Sorted','✓']],selection:[['Start','⚡'],['Find min','⌕'],['Compare','?'],['Place','＋'],['Sorted','✓']],insertion:[['Start','⚡'],['Select','◆'],['Compare','?'],['Shift','↔'],['Sorted','✓']],binary:[['Start','⚡'],['Low','L'],['Middle','M'],['High','H'],['Result','✓']],linear:[['Start','⚡'],['Read','→'],['Compare','?'],['Next','→'],['Result','✓']],stack:[['Start','⚡'],['Push','↑'],['Top','◆'],['Pop','↓'],['Result','✓']],queue:[['Start','⚡'],['Enqueue','→'],['Front','◆'],['Dequeue','←'],['Result','✓']],linked:[['Head','⚡'],['Node','●'],['Next','→'],['Pointer','↗'],['End','✓']],tree:[['Root','⚡'],['Left','↙'],['Node','●'],['Right','↘'],['Visit','✓']],graph:[['Start','⚡'],['Queue','→'],['Visit','●'],['Explore','↗'],['Done','✓']]};const map=maps[currentKind]||maps.generic;map.forEach((x,i)=>{$('#node'+(i+1)+'Label').textContent=x[0];$('#node'+(i+1)+'Icon').textContent=x[1]});$('#labels').innerHTML=map.map(x=>`<span>${esc(x[0])}</span>`).join('')}
 function render(){if(!steps.length)return;const total=steps.length;const d=steps[step];$('#badge').textContent=`Step ${step+1} of ${total}`;$('#stepname').textContent=d.name;$('#lineref').textContent=d.line;$('#note').innerHTML=d.note;$('#insight').innerHTML=d.insight;$('#vars').innerHTML=d.vars||'';const p=[11,30,50,70,89][Math.min(4,Math.floor(step/Math.max(1,total/5)))];$('#pulse').style.left=p+'%';nodes.forEach((n,i)=>{const bucket=Math.floor(i*total/5);n.className='node n'+(i+1)+(step>bucket?' done':'')+(step>=bucket&&step<bucket+Math.max(1,total/5)?' active':'')});$('#tracks').innerHTML=Array.from({length:5},(_,i)=>{const a=i*total/5,b=(i+1)*total/5;return `<i class="track ${step>=b?'done':''} ${step>=a&&step<b?'now':''}"></i>`}).join('')}
-function play(){if(timer){stop();return}if(!steps.length)return;$('#play').textContent='❚❚ Pause';$('#play').classList.add('playing');timer=setInterval(()=>{if(step>=steps.length-1){stop();return}step++;render()},Number($('#speed').value))}
+function play(){if(timer){stop();return}if(!steps.length)return;if(step>=steps.length-1){step=0;render();}$('#play').textContent='❚❚ Pause';$('#play').classList.add('playing');timer=setInterval(()=>{if(step>=steps.length-1){stop();return}step++;render()},Number($('#speed').value))}
 function explainLogic(){const lines=$('#code').value.split('\n'),known=new Map(),items=[];for(let i=0;i<lines.length;i++){const text=lines[i].trim();if(!text||isMarkupLine(text))continue;const kind=classifyLine(text)[0];if(kind==='assign'||kind==='update'){if(!isImportantAssignment(text))continue;const detail=explainAssignment(text,i+1,known,lines,i);if(detail)items.push(detail)}else if(['input','output','decision','loop','compare','return'].includes(kind)){const desc={input:'The program reads a value from the user.',output:'The program displays a message or result.',decision:'A condition chooses which branch runs.',loop:'The loop repeats its body while its condition allows.',compare:'Values are compared to decide what happens next.',return:'The program returns a value or changes control flow.'};const arithmetic=kind==='output'?inlineArithmetic(text,known):null;items.push(arithmetic?'Line '+(i+1)+': '+arithmetic+', so the displayed result is '+arithmetic.split(' = ')[1]+'.':'Line '+(i+1)+': '+desc[kind])}}const summary=$('#logicSummary');summary.innerHTML=items.length?'<ol>'+items.slice(0,16).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>':'<strong>No important operations found yet.</strong> Paste code, then choose Analyze.'}
 function importantLogicLines(code,language){
   const keyKinds=new Set(['input','output','decision','loop','compare','return','data']);
@@ -237,12 +292,12 @@ function renderMainLogicProgram(){
 }
 let pendingStdinValues=[];let stdinStored=false;
 let inputPromptSteps=[];let inputStepIndex=0;let inputCollectedAnswers=[];let inputCollectionActive=false;let inputCollectionKey="";
-let pyodidePromise=null;function getPyodide(){if(pyodidePromise)return pyodidePromise;pyodidePromise=new Promise((resolve,reject)=>{if(window.loadPyodide){window.loadPyodide({indexURL:'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/'}).then(resolve).catch(reject);return}const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js';s.onload=()=>window.loadPyodide({indexURL:'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/'}).then(resolve).catch(reject);s.onerror=()=>reject(new Error('Could not load the Python runtime.'));document.head.appendChild(s)});return pyodidePromise}
+
 function stripCodeStringsAndComments(code,lang){
   const source=String(code||''),chars=source.split('');
   const blank=(from,to)=>{for(let j=from;j<to;j++)if(chars[j]!=='\n'&&chars[j]!=='\r')chars[j]=' '};
   const hashComments=['python','bash','ruby','perl','php'].includes(lang);
-  const slashComments=lang!=='sql'&&lang!=='html';
+  const slashComments=!['sql','html','python','ruby','bash','perl'].includes(lang);
   const dashComments=lang==='sql';
   const htmlComments=lang==='html';
   const blockComments=['c','cpp','java','javascript','typescript','go','kotlin','swift','php','sql','css'].includes(lang);
@@ -270,7 +325,7 @@ function stripCodeStringsAndComments(code,lang){
   }
   return chars.join('');
 }
-function inputCount(lang,code){
+function inputReads(lang,code){
   const s=stripCodeStringsAndComments(code,lang);
   const patterns={
     python:/(?:\binput\s*\(|\bsys\s*\.\s*stdin(?:\s*\.\s*buffer)?\s*\.\s*(?:readline|readlines|read)\s*\()/g,
@@ -288,7 +343,11 @@ function inputCount(lang,code){
     bash:/(?:^|[;\n\s])read\b/gm,
     sql:/(?!x)x/g
   };
-  const p=patterns[lang];let count=p?(s.match(p)||[]).length:0;
+  return patterns[lang] ? [...s.matchAll(patterns[lang])] : [];
+}
+function inputCount(lang,code){
+  const s=stripCodeStringsAndComments(code,lang);
+  let count=inputReads(lang,code).length;
   if(lang==='javascript'||lang==='typescript'){
     const directStreamRead=/\bprocess\s*\.\s*stdin\s*\.\s*read\s*\(/.test(s);
     const event=/\bprocess\s*\.\s*stdin\s*\.\s*(?:on|once)\s*\(\s*(["'])(?:data|readable)\1/g;
@@ -307,12 +366,12 @@ function inputCollectionKeyFor(lang,code){return `${lang}\n${code}`}
 function javaInputSourceForAnswers(code,answers=[]){
   const source=stripCodeStringsAndComments(code,'java');
   const match=/\bswitch\s*\(\s*([\w$]+)\s*\)\s*\{/.exec(source);
-  if(!match)return source;
+  if(!match)return code;
   const open=match.index+match[0].lastIndexOf('{');let depth=1,end=open+1;
   for(;end<source.length&&depth;end++){if(source[end]==='{')depth++;else if(source[end]==='}')depth--;}
-  if(depth)return source;
+  if(depth)return code;
   const close=end-1,body=source.slice(open+1,close),value=String(answers[0]??'').trim();
-  if(!value)return source.slice(0,open)+source.slice(close+1);
+  if(!value)return code.slice(0,open)+code.slice(close+1);
   const cases=[...body.matchAll(/\b(case\s+([^:\n]+)|default)\s*:/g)];
   let selected=null;
   for(let i=0;i<cases.length;i++){
@@ -320,19 +379,23 @@ function javaInputSourceForAnswers(code,answers=[]){
     if(label&&label.split(',').some(option=>option.trim().replace(/[lL]$/,'')===value)){selected=i;break;}
     if(!label&&/\bdefault\s*:/.test(cases[i][0]))selected=i;
   }
-  if(selected==null)return source.slice(0,open)+source.slice(close+1);
+  if(selected==null)return code.slice(0,open)+code.slice(close+1);
   const from=cases[selected].index+cases[selected][0].length;
   const to=cases[selected+1]?.index??body.length;
-  return source.slice(0,open)+body.slice(from,to)+source.slice(close+1);
+  return code.slice(0,open)+code.slice(open+1+from,open+1+to)+code.slice(close+1);
 }
 function javaInputSourceForDetection(code,answers=[]){
   let source=javaInputSourceForAnswers(code,answers);
-  const numeric=source.search(/\.\s*next(?:Int|Double|Float|Long|Short|Byte|Boolean)\s*\(\s*\)/);
-  if(numeric>=0){
-    const cleanup=source.slice(numeric).search(/\.\s*nextLine\s*\(\s*\)\s*;/);
-    if(cleanup>=0){const start=numeric+cleanup;const call=source.slice(start).match(/\.\s*nextLine\s*\(\s*\)\s*;/);if(call)source=source.slice(0,start)+source.slice(start+call[0].length);}
+  const mask=stripCodeStringsAndComments(source,'java');
+  // Only discard a standalone newline drain following a token read on this scanner.
+  const tokens=new Set(),chars=source.split('');
+  for(const read of mask.matchAll(/\b(\w+)\s*\.\s*(next(?:Int|Double|Float|Long|Short|Byte|Boolean|Line)?)\s*\(\s*\)/g)){
+    if(read[2]!=='nextLine'){tokens.add(read[1]);continue;}
+    if(tokens.delete(read[1])&&/(?:^|[;{}:])\s*$/.test(mask.slice(0,read.index))&&/^\s*;/.test(mask.slice(read.index+read[0].length))){
+      chars.fill(' ',read.index,read.index+read[0].length);
+    }
   }
-  return source;
+  return chars.join('');
 }
 function estimatedInputCount(lang,code,answers=[]){
   const source=lang==='java'?javaInputSourceForDetection(code,answers):code;
@@ -431,11 +494,18 @@ function findArrayInputLoop(lang,source){
       const arrayMatch=indexed.exec(bodyRange.body);
       const reads=inputCount(lang,bodyRange.body);
       if(reads<=0||(!arrayMatch&&!appended))continue;
-      const fixedSize=/^\d+$/.test(sizeName)?Number(sizeName):null;
-      const sizeRead=fixedSize===null?readPositionForVariable(lang,source,sizeName,match.index):null;
+      const arrayName=normalizeName((arrayMatch||appended)[1]);
+      const prefix=source.slice(0,match.index);
+      const allocation=new RegExp('\\b'+arrayName+'\\s*=\\s*new\\s+\\w+\\s*\\[\\s*(\\w+)\\s*\\]').exec(prefix);
+      if(sizeName===arrayName&&/\.\s*length\b/.test(condition)&&allocation)sizeName=allocation[1];
+      const sizeRead=/^\d+$/.test(sizeName)?null:readPositionForVariable(lang,source,sizeName,match.index);
+      const constant=!sizeRead&&new RegExp('\\b'+sizeName+'\\s*=\\s*(\\d+)\\s*(?:;|,|\\n|$)').exec(prefix);
+      const fixedSize=/^\d+$/.test(sizeName)?Number(sizeName):constant?Number(constant[1]):null;
+      const arrayDecl=['c','cpp'].includes(lang)&&new RegExp('\\b(?:int|short|long|float|double|char|bool|unsigned)\\s+[^;{}]*?\\b'+arrayName+'\\s*\\[\\s*(\\d+)\\s*\\]').exec(prefix);
+      const capacity=arrayDecl?Number(arrayDecl[1]):allocation&&/^\d+$/.test(allocation[1])?Number(allocation[1]):null;
       if(fixedSize===null&&!sizeRead)continue;
       candidates.push({
-        sizeName,indexName,arrayName:normalizeName((arrayMatch||appended||[])[1]),
+        sizeName,indexName,arrayName,capacity,
         sizeInputIndex:sizeRead?inputCount(lang,source.slice(0,sizeRead.index)):null,fixedSize,
         arrayInputIndex:inputCount(lang,source.slice(0,match.index)),
         arrayInputCount:reads,startAt,inclusive,kind:spec.kind,
@@ -463,7 +533,7 @@ function findSplitArrayInput(lang,source){
     if(/\.split\s*\(/i.test(match[0]))continue;
     latest={name:String(match[1]).replace(/^\\$/,''),index:match.index,match:match[0]};
   }
-  if(!latest)return null;
+  if(!latest||!(/^(?:n|m|len|length|size|count|num\w*)$/i.test(latest.name)||/\b(?:int|Number|parseInt|nextInt|to_i)\b/.test(latest.match)))return null;
   const sizeRead=readPositionForVariable(lang,source,latest.name,latest.index+latest.match.length);
   if(!sizeRead)return null;
   return{
@@ -490,7 +560,7 @@ function findTokenizedArrayInput(lang,source){
   };
 }
 function findArrayInputGroup(lang,code,answers=[]){
-  const source=lang==='java'?javaInputSourceForDetection(code,answers):stripCodeStringsAndComments(code,lang);
+  const source=stripCodeStringsAndComments(lang==='java'?javaInputSourceForDetection(code,answers):code,lang);
   const loop=findArrayInputLoop(lang,source);
   if(loop)return{...loop,mode:'tokens'};
   return findSplitArrayInput(lang,source)||findTokenizedArrayInput(lang,source);
@@ -668,10 +738,10 @@ function buildInputPromptSteps(lang,code,answers=[]){
   const source=lang==='java'?javaInputSourceForDetection(code,answers):code;
   const count=estimatedInputCount(lang,code,answers);
   if(count<=0)return [];
-  const prompts=extractPromptTexts(source);
-  const total=Math.max(count,prompts.length);
+  const prompts=extractPromptTexts(source,lang);
+  const total=count;
   const result=Array.from({length:total},(_,i)=>prompts[i]||'Enter input '+(i+1));
-  const group=findArrayInputGroup(lang,source,answers);
+  const group=findArrayInputGroup(lang,code,answers);
   if(!group)return result;
   if(group.kind==='tokenized'){
     const sizeText=String(answers[0]??'').trim();
@@ -722,6 +792,51 @@ function formatCollectedInputValues(lang,code,answers=[]){
     ...answers.slice(start+size)
   ];
 }
+// Validate only reads whose type is explicit. Custom parsers can use full stdin.
+function numericInputError(text,kind,bits=0,unsigned=false){
+  if(kind==='integer'){
+    if(!/^[+-]?\d+$/.test(text))return 'This input must be an integer, for example 5 or -4.';
+    if(bits){
+      const range=1n<<BigInt(bits-(unsigned?0:1)),min=unsigned?0n:-range,max=range-1n;
+      if(text.length>128||BigInt(text)<min||BigInt(text)>max)return 'Enter an integer between '+min+' and '+max+'.';
+    }
+  }
+  if(kind==='number'&&(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(text)||!Number.isFinite(Number(text))))return 'This input must be a number within the finite range.';
+  return '';
+}
+function typedReadError(lang,code,readIndex,answer){
+  const read=inputReads(lang,code)[readIndex];
+  if(!read)return '';
+  const text=answer.trim(),before=code.slice(0,read.index),call=code.slice(read.index);
+  if(lang==='c'||lang==='cpp'){
+    const fmt=/^(?:f?scanf)\s*\(\s*(?:stdin\s*,\s*)?"([^"]*)"\s*,/.exec(call)?.[1];
+    if(fmt&&/^(?:\s*%(?:hh|ll|[hlL])?[dufFeEgG]\s*)+$/.test(fmt)){
+      const parts=[...fmt.matchAll(/%(hh|ll|[hlL])?([dufFeEgG])/g)],values=text.split(/\s+/);
+      if(parts.length!==values.length)return 'Enter '+parts.length+' numeric value'+(parts.length===1?'':'s separated by spaces')+' for this read.';
+      for(let i=0;i<parts.length;i++){
+        const [,width,spec]=parts[i];
+        const err=numericInputError(values[i],/[du]/.test(spec)?'integer':'number',({hh:8,h:16,l:64,ll:64})[width]||32,spec==='u');
+        if(err)return err;
+      }
+    }
+    const cin=/^(?:std::)?cin\s*>>\s*(\w+)\s*;/.exec(call);
+    if(cin){
+      const type=new RegExp('\\b(int|double|float|long|short)\\s+'+cin[1]+'\\b').exec(stripCodeStringsAndComments(before,lang))?.[1];
+      if(type)return numericInputError(text,/float|double/.test(type)?'number':'integer');
+    }
+  }
+  if(lang==='java'||lang==='kotlin'){
+    const type=/^\.next(Int|Short|Byte|Long|Double|Float|Boolean)\s*\(\s*\)/.exec(call)?.[1];
+    if(type==='Boolean')return /^(true|false)$/i.test(text)?'':'This input must be true or false.';
+    if(type)return numericInputError(text,/Double|Float/.test(type)?'number':'integer',({Int:32,Short:16,Byte:8,Long:64})[type]);
+  }
+  if(lang==='python'&&/^input\s*\(/.test(call)&&/^\s*input\s*\([^()]*\)\s*\)/.test(call)){
+    if(/\bint\s*\(\s*$/.test(before))return numericInputError(text,'integer');
+    if(/\bfloat\s*\(\s*$/.test(before))return numericInputError(text,'number');
+  }
+  if((lang==='javascript'||lang==='typescript')&&/\bNumber\s*\(\s*$/.test(before))return numericInputError(text,'number');
+  return '';
+}
 function validateInteractiveAnswer(lang,code,value,answers=[]){
   const answer=String(value??'').replace(/\r\n?/g,'\n');
   if(!answer.trim())return'Please enter an answer before moving to the next prompt.';
@@ -733,14 +848,18 @@ function validateInteractiveAnswer(lang,code,value,answers=[]){
         if(!/^[+-]?\d+$/.test(text))return request.kind==='choice'?'The menu choice must be a whole number. Enter one of the numbered choices shown by the program.':'This input must be an integer. Enter digits only, with an optional leading + or - sign.';
       }else if(request.kind==='number'&&!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(text))return'This input must be a number.';
       else if(request.kind==='character'&&Array.from(text).length!==1)return'This input must be a single character.';
+      return '';
     }
   }
+  const source=lang==='java'?javaInputSourceForDetection(code,answers):code;
+  let readIndex=answers.length;
   const group=findArrayInputGroup(lang,code,answers);
   if(group&&answer.includes('\n'))return'Enter one array value per prompt. Remove line breaks and press Enter after each index.';
   if(group&&group.sizeInputIndex===answers.length){
     const sizeText=answer.trim();
     if(!/^\d+$/.test(sizeText))return'The array size must be a whole number from 0 to 500.';
     if(Number(sizeText)>500)return'The array size cannot be greater than 500.';
+    if(Number.isSafeInteger(group.capacity)&&Number(sizeText)+(group.inclusive?1:0)>group.capacity)return 'This array has room for '+group.capacity+' elements. Enter a smaller size.';
   }
   if(group){
     let end=group.arrayInputIndex;
@@ -753,14 +872,24 @@ function validateInteractiveAnswer(lang,code,value,answers=[]){
       end+=iterations*group.arrayInputCount;
     }
     if(answers.length>=group.arrayInputIndex&&answers.length<end){
-      const kind=arrayInputValueKind(lang,code,group),text=answer.trim();
+      const kind=arrayInputValueKind(lang,source,group),text=answer.trim();
+      if(group.mode==='tokens'){
+        const index=group.arrayInputIndex+(answers.length-group.arrayInputIndex)%group.arrayInputCount;
+        const call=inputReads(lang,source)[index];
+        if(call&&['c','cpp'].includes(lang)&&/^scanf\s*\(\s*"\s*%(?:hh|ll|[hl])?[xXoi]\s*"/.test(source.slice(call.index)))return '';
+        const typed=typedReadError(lang,source,index,answer);
+        if(typed)return 'Invalid array element. '+typed;
+        if(group.arrayInputCount>1)return '';
+      }
       if(kind==='integer'&&!/^[+-]?\d+$/.test(text))return'This array element must be an integer. Enter digits only, with an optional leading + or - sign.';
       if(kind==='number'&&!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(text))return'This array element must be a number. Enter digits only, with an optional sign and decimal point.';
       if(kind==='boolean'&&!/^(?:true|false)$/i.test(text))return'This array element must be true or false.';
       if(kind==='character'&&Array.from(text).length!==1)return'This array element must be a single character.';
+      return '';
     }
+    if(answers.length>=end)readIndex=answers.length-(end-group.arrayInputIndex)+group.arrayInputCount;
   }
-  return'';
+  return typedReadError(lang,source,readIndex,answer);
 }
 function renderInputPromptGuidance(lang,code,count){
   const list=$('#inputPrompts');
@@ -774,7 +903,9 @@ function renderInputPromptGuidance(lang,code,count){
     current.className='input-prompt current';
     current.textContent=activePrompt;
     list.appendChild(current);
-    inputCollectedAnswers.forEach((answer,index)=>{
+    list.scrollTop=0;
+    inputCollectedAnswers.slice(-3).forEach((answer,offset)=>{
+      const index=inputCollectedAnswers.length-Math.min(inputCollectedAnswers.length,3)+offset;
       const item=document.createElement('div');
       item.className='input-prompt done';
       item.textContent=`✓ ${inputPromptSteps[index]} — ${answer}`;
@@ -796,7 +927,7 @@ function renderInputPromptGuidance(lang,code,count){
     return;
   }
   if(stdinStored && pendingStdinValues.length){
-    $('#programInput').placeholder='All answers collected — compiling and running…';
+    $('#programInput').placeholder='Answers submitted. Run again to enter new values.';
     pendingStdinValues.forEach((answer,index)=>{
       const item=document.createElement('div');
       item.className='input-prompt done';
@@ -805,14 +936,14 @@ function renderInputPromptGuidance(lang,code,count){
     });
     $('#inputTitle').textContent='Inputs collected';
     $('#inputHint').textContent=`${pendingStdinValues.length} answer${pendingStdinValues.length===1?'':'s'} stored`;
-    guidance.textContent='All answers are stored in order. TraceLab will send them together and start the program automatically. Use “Restart input entry” if you need to enter them again.';
+    guidance.textContent='These answers were used for the last run. Choose Restart input entry to change them.';
     return;
   }
   const prompts=buildInputPromptSteps(lang,code);
   const arrayGroup=findArrayInputGroup(lang,code);
   $('#inputTitle').textContent='Program input';
   $('#programInput').disabled=true;
-  $('#programInput').placeholder='Click Analyze & visualize to display the first prompt';
+  $('#programInput').placeholder='Click Run & trace to display the first prompt';
   $('#inputActions').style.display=prompts.length?'flex':'none';
   $('#sendInput').disabled=!prompts.length;
   $('#sendInput').textContent='Start prompt sequence';
@@ -824,7 +955,7 @@ function renderInputPromptGuidance(lang,code,count){
       ?(Number.isSafeInteger(arrayGroup.fixedSize)
         ?'TraceLab detected a fixed-size array. It will ask for each indexed element one at a time and run the program after the final value.'
         :'TraceLab detected an array input. Enter the size first; then it will prompt for each indexed element one at a time and run the program after the final value.')
-      :`TraceLab detected ${prompts.length} input step${prompts.length===1?'':'s'}. Click Analyze & visualize to begin. It will show one prompt at a time, store each answer, and run the program automatically after the final answer.`;
+      :`TraceLab detected ${prompts.length} input step${prompts.length===1?'':'s'}. Click Run & trace to begin. It will show one prompt at a time, store each answer, and run the program automatically after the final answer.`;
   }else if(count>0){
     guidance.textContent='Your program reads input, but TraceLab could not identify exact prompt text. Run the program to collect detected input values one at a time.';
   }else{
@@ -837,7 +968,7 @@ function resetInputCollection(){
   setInputTabAttention(false);
   pendingStdinValues=[];stdinStored=false;
   const box=$('#programInput');
-  if(box){box.value='';box.disabled=true;box.placeholder='Click Analyze & visualize to display the first prompt';}
+  if(box){box.value='';box.disabled=true;box.placeholder='Click Run & trace to display the first prompt';}
   const button=$('#sendInput');
   if(button){button.disabled=false;button.textContent='Start prompt sequence';}
   const panel=$('#inputPanel');
@@ -846,9 +977,7 @@ function resetInputCollection(){
 function startInputCollection(lang,code){
   inputPromptSteps=buildInputPromptSteps(lang,code);
   if(!inputPromptSteps.length)return false;
-  // Start runtime setup while the user answers prompts, so Run does less waiting.
-  if(lang==='python')getPyodide().catch(()=>{});
-  else if(Object.prototype.hasOwnProperty.call(WANDBOX_RUNTIMES,lang))warmBackendInBackground(true);
+  if(Object.prototype.hasOwnProperty.call(WANDBOX_RUNTIMES,lang))warmBackendInBackground();
   inputStepIndex=0;inputCollectedAnswers=[];pendingStdinValues=[];stdinStored=false;
   inputCollectionActive=true;inputCollectionKey=inputCollectionKeyFor(lang,code);
   setInputTabAttention(true);showSidePanel('ioPanel');$('#inputActions').style.display='flex';
@@ -905,7 +1034,7 @@ function storeProgramInput(showConfirmation=true){
   if(showConfirmation){
     status(`● All ${pendingStdinValues.length} input values stored. Starting the program…`);
     // Execute only after the last answer has been collected and the full stdin array is ready.
-    setTimeout(()=>{runProgram(true);},0);
+    runProgram(true);
   }
   return [...pendingStdinValues];
 }
@@ -917,6 +1046,10 @@ function buttonLabelForNextStep(){
     :'Input '+(inputStepIndex+1)+' of '+inputPromptSteps.length+' · '+inputCollectedAnswers.length+' stored';
 }
 function prepareProgramInput(lang,code){
+  if($('#rawMode').checked){
+    const raw=$('#rawInput').value.replace(/\r\n?/g,'\n');
+    return {ok:true,values:raw===''?[]:raw.split('\n'),count:0};
+  }
   const panel=$('#inputPanel'),box=$('#programInput');
   const count=estimatedInputCount(lang,code);
   const hosted=Object.prototype.hasOwnProperty.call(WANDBOX_RUNTIMES,lang);
@@ -926,7 +1059,7 @@ function prepareProgramInput(lang,code){
   const key=inputCollectionKeyFor(lang,code);
   if(inputCollectionKey!==key){resetInputCollection();inputCollectionKey=key;}
   if(!inputCollectionActive && !stdinStored){
-    startInputCollection(lang,code);
+    if(!startInputCollection(lang,code))return {ok:true,values:[],count:0};
     showSidePanel('ioPanel');
     $('#output').textContent='Enter the requested answers one at a time in Program input. Each answer is stored before the next prompt appears. TraceLab runs the program automatically after the final answer.';
     return {ok:false,collecting:true,values:[],count};
@@ -945,69 +1078,116 @@ function prepareProgramInput(lang,code){
   return {ok:true,values:formatCollectedInputValues(lang,code,pendingStdinValues),count:pendingStdinValues.length};
 }
 function preparePythonInput(code){return prepareProgramInput('python',code)}
-function sanitizePythonPrompts(code){
-  return String(code||'').replace(/\binput\s*\(\s*(['"])(?:\\.|(?!\1)[\s\S])*?\1\s*\)/g,'input()');
-}
-function extractPromptTexts(code){
-  const source=String(code||'');
-  const candidates=[];
-  const seen=new Set();
-  const add=(text,index)=>{
-    const value=String(text||'').replace(/\\n/g,'\n').replace(/\\t/g,'\t').trim();
-    if(!value||value.length>120)return;
-    const looksLikePrompt=/^(?:enter|input|type|provide|please|choose|select|give|what|how many|your)\b/i.test(value) ||
-      (/[:?]$/.test(value)&&/\b(?:enter|input|type|provide|your|choice|name|number|value|option|age|quantity|select)\b/i.test(value));
-    if(!looksLikePrompt)return;
-    const key=value.toLowerCase();
-    // Avoid duplicate captures of the same literal (direct call plus string scan).
-    if(seen.has(key))return;
-    seen.add(key);candidates.push({text:value,index:Number.isFinite(index)?index:source.indexOf(value)});
-  };
-  const patterns=[
-    /\binput\s*\(\s*(['"])(.*?)\1\s*\)/gs,
-    /\bprompt\s*\(\s*(['"])(.*?)\1\s*\)/gs,
-    /\b(?:printf|fprintf|cout\s*<<|System\.out\.print(?:ln)?|fmt\.Print(?:f|ln)?|echo|puts?)\b[\s\S]{0,140}?(['"])([^'"\r\n]{1,120})\1[\s\S]{0,180}?\b(?:scanf|fscanf|cin|std::cin|next(?:Int|Double|Float|Long|Short|Byte|Boolean|Line)?|readLine|readln|gets|STDIN|read)\b/gi
-  ];
-  for(let i=0;i<patterns.length;i++){
-    for(const match of source.matchAll(patterns[i])){
-      const text=i===2?match[2]:match[2];
-      add(text,match.index);
+function extractPromptTexts(source,lang){
+  const mask=stripCodeStringsAndComments(source,lang);
+  let previous=0;
+  return inputReads(lang,source).map(read=>{
+    const pos=read.index;
+    const inline=/\b(?:input|prompt|question|readline)\s*\($/.test(read[0])&&/^\s*(["'])((?:\\.|(?!\1)[^\\\r\n])*)\1/.exec(source.slice(pos+read[0].length));
+    let prompt=inline?inline[2]:'';
+    if(!prompt){
+      const between=source.slice(previous,pos);
+      for(const m of between.matchAll(/(?:\b(?:printf|puts?|print(?:ln|f)?|Print(?:f|ln)?|echo|Write(?:Line)?)\s*\(?|\bcout\s*<<)\s*(["'])((?:\\.|(?!\1)[^\\\r\n])*)\1/g)){
+        if(!mask[previous+m.index]?.trim())continue;
+        const value=m[2].trim();
+        if(/^(?:enter|input|type|provide|please|choose|select|give|what|how many|your)\b|[:?]\s*(?:\\n)?$/i.test(value))prompt=value;
+      }
     }
-  }
-  for(const match of source.matchAll(/(['"])([^'"\r\n]{1,120})\1/g))add(match[2],match.index);
-  candidates.sort((a,b)=>a.index-b.index);
-  return candidates.map(item=>item.text);
+    previous=pos+read[0].length;
+    return prompt.replace(/\\n/g,'\n').replace(/\\t/g,'\t').trim().slice(-240);
+  });
 }
 function cleanOutput(raw,code){
   return String(raw??'').replace(/\r\n/g,'\n').replace(/\r/g,'\n');
 }
-function runJS(code,inputValues=[]){return new Promise(resolve=>{
-  const logs=[];let done=false;const f=document.createElement('iframe');f.style.display='none';f.sandbox='allow-scripts';
-  const inputJSON=JSON.stringify(inputValues).replace(/</g,'\\u003c');
-  const src=`<!doctype html><html><body><script>
-    const __tracelabInput=${inputJSON}; let __tracelabInputIndex=0;
-    const send=(type,args)=>parent.postMessage({__tracelab:true,type,args:args.map(a=>{try{return typeof a==='object'?JSON.stringify(a):String(a)}catch(e){return String(a)}})},'*');
-    console.log=(...a)=>send('log',a); console.error=(...a)=>send('error',a); console.warn=(...a)=>send('warn',a);
-    const __nextInput=()=>__tracelabInputIndex<__tracelabInput.length?String(__tracelabInput[__tracelabInputIndex++]):'';
-    const prompt=(message)=>__nextInput();
-    const readline=()=>__nextInput();
-    try{${code}\nsend('done',[])}catch(e){send('error',[e.message||String(e)]);send('done',[])}
-  <\/script></body></html>`;
-  const finish=()=>{if(done)return;done=true;window.removeEventListener('message',handler);f.remove();resolve(logs.length?logs:['(No output — add console.log(...) to see the result.)'])};
-  const handler=e=>{if(!e.data?.__tracelab)return;if(e.data.type==='done'){finish();return}const p=e.data.type==='error'?'✕ ':e.data.type==='warn'?'⚠ ':'';logs.push(p+e.data.args.join(' '))};
-  window.addEventListener('message',handler);f.srcdoc=src;document.body.appendChild(f);setTimeout(finish,5000)
-})}
-async function runPython(code,inputValues=[]){
-  const logs=[];
+// The frame has an opaque origin. Console programs run in a disposable worker
+// so an infinite loop cannot lock the editor, and globals cannot leak across runs.
+function runJS(code,values,signal){
+  const dom=/\b(?:window|document)\s*[.[]/.test(stripCodeStringsAndComments(code,'javascript'));
+  return runLocal('javascript',code,values,signal,dom);
+}
+async function executeLocal({lang,code,values},reply){
+  const limit=65536;
+  let output='',index=0;
+  function write(value){
+    output+=String(value).slice(0,limit-output.length);
+    if(output.length>=limit)throw new Error('Output limit reached (64 KiB).');
+  }
   try{
-    const py=await getPyodide();
-    py.setStdout({batched:v=>logs.push(String(v))});
-    py.setStderr({batched:v=>logs.push('✕ '+String(v))});
-    const queue=[...inputValues];
-    py.setStdin({stdin:()=>queue.length?queue.shift()+'\n':null});
-    await py.runPythonAsync(sanitizePythonPrompts(code));
-  }catch(e){logs.push('✕ '+String(e?.message||e))}
-  return logs.length?logs:['(No output — add print(...) to see the result.)'];
+    if(lang==='python'){
+      const base='https://cdn.jsdelivr.net/pyodide/v0.26.4/full/';
+      importScripts(base+'pyodide.js');
+      const py=await self.loadPyodide({indexURL:base});
+      const decoder=new TextDecoder();
+      const stream={write(bytes){write(decoder.decode(bytes,{stream:true}));return bytes.length;}};
+      py.setStdout(stream);py.setStderr(stream);
+      py.setStdin({stdin:()=>index<values.length?values[index++]:null});
+      try{await py.runPythonAsync(code);}
+      finally{py.runPython('import sys; sys.stdout.flush(); sys.stderr.flush()');write(decoder.decode());}
+    }else{
+      const describe=value=>{
+        if(value&&typeof value==='object'){
+          try{return JSON.stringify(value);}catch{}
+        }
+        return String(value);
+      };
+      for(const level of ['log','error','warn','info','debug']){
+        console[level]=(...args)=>write(args.map(describe).join(' ')+'\n');
+      }
+      self.prompt=self.readline=()=>index<values.length?values[index++]:null;
+      const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
+      await new AsyncFunction(code)();
+    }
+    reply({ok:true,output:output||'(No output.)'});
+  }catch(error){
+    reply({ok:false,output:output+(output&&!output.endsWith('\n')?'\n':'')+String(error?.toString?.()||error)});
+  }
+}
+function startSandbox(execute){
+  addEventListener('message',function init(event){
+    if(event.source!==parent||!event.ports.length)return;
+    removeEventListener('message',init);
+    const port=event.ports[0],reply=data=>port.postMessage(data);
+    if(event.data.dom){execute(event.data,reply);return;}
+    try{
+      const script='self.onmessage=e=>('+execute.toString()+')(e.data,self.postMessage.bind(self));';
+      const url=URL.createObjectURL(new Blob([script],{type:'text/javascript'}));
+      const worker=new Worker(url);
+      worker.onmessage=e=>{reply(e.data);worker.terminate();URL.revokeObjectURL(url);};
+      worker.onerror=e=>{reply({ok:false,output:e.message||'The browser could not start the runtime.'});worker.terminate();};
+      worker.postMessage(event.data);
+    }catch(e){reply({ok:false,output:String(e)});}
+  });
+}
+function runLocal(lang,code,values,signal,dom=false){
+  return new Promise(resolve=>{
+    const frame=dom?$('#previewFrame'):document.createElement('iframe');
+    const {port1,port2}=new MessageChannel();
+    let done=false;
+    function finish(data){
+      if(done)return;
+      done=true;
+      clearTimeout(deadline);
+      signal?.removeEventListener('abort',cancel);
+      port1.close();port2.close();frame.onload=null;
+      if(!dom)frame.remove();
+      else if(!data.ok)hidePreview();
+      resolve(data);
+    }
+    const cancel=()=>finish({ok:false,output:'Run stopped.'});
+    const deadline=setTimeout(()=>finish({ok:false,output:'Time limit exceeded. Check for an infinite loop or a slow runtime download.'}),lang==='python'?60000:6000);
+    if(signal?.aborted){cancel();return;}
+    signal?.addEventListener('abort',cancel,{once:true});
+    port1.onmessage=event=>{
+      const result=event.data;
+      if(typeof result?.ok==='boolean'&&typeof result.output==='string')finish(result);
+    };
+    frame.sandbox='allow-scripts';
+    frame.onload=()=>{frame.onload=null;frame.contentWindow.postMessage({lang,code,values,dom},'*',[port2]);};
+    frame.srcdoc='<!doctype html><body><script>('+startSandbox.toString()+')('+executeLocal.toString()+')<\/script>';
+    if(dom)$('#previewWrap').style.display='block';
+    else{frame.hidden=true;document.body.appendChild(frame);}
+  });
 }
 async function fetchBackendHealth(timeoutMs=8000){
   const c=new AbortController();
@@ -1021,14 +1201,14 @@ async function fetchBackendHealth(timeoutMs=8000){
   }finally{clearTimeout(t)}
 }
 function sleep(ms){return new Promise(r=>setTimeout(r,ms))}
-// Keep the free Render service warm while the TraceLab page is open.
-// This runs in the background and never blocks Analyze & visualize.
+// Check availability when the user opens or returns to the editor.
+// This runs in the background and never blocks Run & trace.
 let lastWarmAttempt=0;
-async function warmBackendInBackground(force=false){
+async function warmBackendInBackground(){
   const now=Date.now();
-  if(!force&&now-lastWarmAttempt<8*60*1000) return;
+  if(now-lastWarmAttempt<60000) return;
   lastWarmAttempt=now;
-  const state=await fetchBackendHealth(7000);
+  const state=await fetchBackendHealth(10000);
   const el=$('#serverStatus');
   if(state.ok){
     el.textContent=state.data.executorConfigured?'● Backend online · Wandbox ready':'● Backend online · compiler ready';
@@ -1039,8 +1219,9 @@ async function warmBackendInBackground(force=false){
   }
 }
 async function remote(lang,code,label,inputValues=[],runSignal=null){
-  pendingStdinValues=Array.isArray(inputValues)?inputValues.map(v=>String(v)):[];
-  stdinStored=true;
+  const raw=$('#rawMode').checked;
+  const packed=inputValues.map(String).join('\n');
+  const stdin=!raw&&inputValues.length&&['bash','perl','ruby','php','go','java','swift'].includes(lang)&&!packed.endsWith('\n')?packed+'\n':packed;
   let lastError='';
   for(let attempt=1;attempt<=2;attempt++){
     if(runSignal?.aborted)return {ok:false,output:''};
@@ -1055,40 +1236,39 @@ async function remote(lang,code,label,inputValues=[],runSignal=null){
       const r=await fetch(EXECUTE_URL,{
         method:'POST',
         headers:{'Content-Type':'application/json','Accept':'application/json'},
-  body:JSON.stringify({language:String(lang),code:String(code),stdin:pendingStdinValues.join('\n')}),
+        body:JSON.stringify({language:String(lang),code:String(code),stdin}),
         signal:c.signal,
         cache:'no-store'
       });
       const d=await r.json().catch(()=>({}));
       if(r.ok){
         const raw=String(d.output??d.stdout??d.stderr??'(No output.)');
-        if(!d.ok&&attempt<2&&isTransientCompilerError(raw)){
-          lastError=raw;
-          status('● Compiler worker unavailable · retrying once…',true);
-          await sleep(500);
-          continue;
-        }
-        return {ok:Boolean(d.ok),output:cleanOutput(raw,code)};
+        if(typeof d.ok!=='boolean')return {ok:false,output:'The compiler returned an unreadable response. Please run again.'};
+        return {ok:d.ok,unavailable:d.errorCode==='provider_runner_unavailable',output:cleanOutput(raw,code)};
       }
       lastError=d.error||d.message||`HTTP ${r.status}`;
-      if((r.status===429||r.status>=500)&&attempt<2){await sleep(600);continue;}
-      return {ok:false,output:`✕ ${label} execution failed\n\n${lastError}`};
+      if(r.status===502&&d.retryable===true&&attempt<2&&isTransientCompilerError(lastError)){await sleep(600);continue;}
+      return {ok:false,unavailable:r.status>=500,output:lastError};
     }catch(e){
       if(runSignal?.aborted)return {ok:false,output:''};
       lastError=e?.name==='AbortError'
         ? 'The backend/compiler took too long to respond. Render may be waking from sleep.'
         : String(e?.message||e||'Network connection failed.');
-      if(attempt<2){await sleep(600);continue;}
+      if(e?.name==='AbortError')break;
     }finally{clearTimeout(t);runSignal?.removeEventListener('abort',abortForSourceChange)}
   }
-  return {ok:false,output:`✕ TraceLab could not connect to the compiler.\n\n${lastError}\n\nPlease try Analyze & visualize once more.`};
+  return {ok:false,output:`✕ TraceLab could not connect to the compiler.\n\n${lastError}\n\nPlease try Run & trace once more.`};
 }
 function resetLiveInputUI(){
+  $('#rawMode').checked=false;
+  $('#rawInput').value='';
+  $('#rawPanel').hidden=true;
+  $('#inputPanel').hidden=false;
   $('#inputPanel').classList.remove('live-input','required');
   $('#inputActions').style.display='flex';
   $('#inputTitle').textContent='Program input';
   $('#inputHint').textContent='Input prompts appear one at a time';
-  $('#inputGuidance').textContent='Click Analyze & visualize to start answering detected prompts one by one.';
+  $('#inputGuidance').textContent='Click Run & trace to start answering detected prompts one by one.';
   $('#programInput').placeholder='Your answer appears here one prompt at a time';
   $('#programInput').disabled=false;
   $('#sendInput').disabled=false;
@@ -1097,6 +1277,7 @@ function resetLiveInputUI(){
 }
 async function runProgram(inputReadyFromPrompt=false){
   if($('#run').disabled)return;
+  clearTimeout(traceRefresh);
   showSidePanel('consolePanel');
   stop();step=0;
   const runId=++activeRunId,revisionAtStart=sourceRevision;
@@ -1106,37 +1287,33 @@ async function runProgram(inputReadyFromPrompt=false){
   const mis=mismatch(lang,code);
   if(mis){status('● Language mismatch',true);$('#output').textContent=`⚠ Language mismatch\n\nSelected language: ${label}\nCode appears to be: ${mis}\n\nSelect ${mis} or change the code.`;return}
   steps=buildTrace(code);setFlow(currentKind);render();explainLogic();
-  if(stdinStored&&!inputReadyFromPrompt){
-    resetInputCollection();
-    if(estimatedInputCount(lang,code)>0&&startInputCollection(lang,code)){
-      showSidePanel('ioPanel');
-      $('#output').textContent='Ready for a new run. Enter the program inputs again; TraceLab will run after the final answer.';
-      return;
-    }
+  if((stdinStored||inputCollectionActive)&&!inputReadyFromPrompt)resetInputCollection();
+  if(lang==='kotlin'){
+    hidePreview();status('● Walkthrough only');
+    $('#output').textContent='Kotlin execution is unavailable. Explore the program flow and main logic below.';
+    return;
   }
   const hostedRemote=Object.prototype.hasOwnProperty.call(WANDBOX_RUNTIMES,lang);
   // Wandbox is a batch API: provide all stdin lines before pressing Run.
   const inputState=prepareProgramInput(lang,code);
   if(!inputState.ok)return;
   const runController=new AbortController();activeRunController=runController;
-  $('#inputPanel').classList.remove('required');$('#run').disabled=true;
+  $('#inputPanel').classList.remove('required');setRunBusy(true);
   $('#output').textContent='Running the current code…';
   try{
-    if(lang==='javascript'){
-      status('● Running JavaScript…');hidePreview();
-      const logs=await runJS(code,inputState.values);if(!isCurrentRun())return;$('#output').textContent=cleanOutput(logs.join('\n'),code);
-      const bad=logs.some(x=>x.startsWith('✕'));status(bad?'● Execution failed':'● Executed live in your browser',bad);if(!bad)renderPreview(lang,code);
-    }else if(lang==='python'){
-      status('● Starting Python…');hidePreview();
-      const logs=await runPython(code,inputState.values);if(!isCurrentRun())return;$('#output').textContent=cleanOutput(logs.join('\n'),code);
-      const bad=logs.some(x=>x.startsWith('✕'));status(bad?'● Python execution failed':'● Executed live in your browser',bad);
+    if(lang==='javascript'||lang==='python'){
+      status(lang==='python'?'● Starting Python…':'● Running JavaScript…');hidePreview();
+      const result=await (lang==='python'?runLocal(lang,code,inputState.values,runController.signal):runJS(code,inputState.values,runController.signal));
+      if(!isCurrentRun())return;
+      $('#output').textContent=cleanOutput(result.output,code);
+      status(result.ok?'● Executed live in your browser':'● '+label+' execution failed',!result.ok);
     }else if(lang==='html'||lang==='css'){
       renderPreview(lang,code);$('#output').textContent='Rendered in the live preview.';status('● Preview ready');
     }else if(hostedRemote){
       hidePreview();status('● Compiling and running on Wandbox…');
       const r=await remote(lang,code,label,inputState.values,runController.signal);
       if(!isCurrentRun())return;
-      $('#output').textContent=r.output;status(r.ok?'● Executed with Wandbox':'● Execution failed',!r.ok);
+      $('#output').textContent=r.output;status(r.ok?'● Executed with Wandbox':r.unavailable?'● Compiler unavailable':'● Execution failed',!r.ok);
     }else{
       hidePreview();status('● Connecting to TraceLab backend…');
       const r=await remote(lang,code,label,inputState.values,runController.signal);if(!isCurrentRun())return;$('#output').textContent=r.output;status(r.ok?'● Executed live':'● Execution failed',!r.ok);
@@ -1145,7 +1322,7 @@ async function runProgram(inputReadyFromPrompt=false){
   finally{
     if(runId===activeRunId){
       if(activeRunController===runController)activeRunController=null;
-      $('#run').disabled=false;
+      setRunBusy(false);
       if(!isCurrentRun()){
         status('● Source changed during run · press Run again');
         $('#output').textContent='The source changed while this run was in progress. Its result was discarded. Press Run & trace to compile the updated code.';
@@ -1157,7 +1334,7 @@ async function runProgram(inputReadyFromPrompt=false){
   }
 }
 function mismatch(lang,code){
-  const l=String(code||'');
+  const l=stripCodeStringsAndComments(code,lang);
   const tests={
     html:/(?:<!doctype\s+html|<html\b|<head\b|<body\b|<div\b|<h[1-6]\b)/i,
     css:/(?:^|[}\n])\s*[.#]?[A-Za-z_-][\w-]*\s*\{[^{}]*:[^{};]+;?/i,
@@ -1178,24 +1355,27 @@ function mismatch(lang,code){
   };
   // JavaScript syntax is a valid subset of TypeScript, so do not reject it as a language mismatch.
   if(lang==='typescript' && tests.javascript.test(l)) return null;
+  if(lang==='cpp'&&tests.c.test(l))return null;
+  if(lang==='c'&&tests.cpp.test(l))return LABELS.cpp||'C++';
   if(tests[lang] && tests[lang].test(l)) return null;
-  const order=['cpp','java','python','javascript','typescript','c','go','kotlin','swift','ruby','php','perl','bash','sql','html','css'];
-  for(const candidate of order){
-    if(candidate===lang) continue;
-    if(tests[candidate]?.test(l)) return LABELS[candidate]||candidate;
-  }
+  // Ambiguous snippets should still reach the user's selected compiler.
+  const detected=detectLanguageFromCode(code);
+  if(detected&&detected!==lang&&['cpp','java','go','kotlin','html','php','c'].includes(detected))return LABELS[detected]||detected;
   return null;
 }
 function detectLanguageFromCode(code){
   const tests=[
-    ['html',/<!doctype\s+html|<html|<body|<div|<h1/i],
-    ['cpp',/#include\s*<iostream>|using\s+namespace\s+std|(?:std::)?cout\s*<</i],
-    ['c',/#include\s*<stdio\.h>|\bprintf\s*\(|\bint\s+main\s*\(/i],
-    ['java',/public\s+static\s+void\s+main|System\.out\s*\.|import\s+java\.|\bScanner\s+\w+\s*=|(?:^|\n)\s*(?:public\s+)?class\s+\w+\s*\{[\s\S]*?\b(?:public|private|protected)\s+(?:static\s+)?(?:void|int|String|boolean|char|double|float|long|short|byte)\s+\w+\s*\(/i],
+    ['html',/^\s*<(?:!doctype\s+html|html|head|body|div|h[1-6]|p|section|span|script|style|main)\b/im],
+    ['php',/<\?php/i],
+    ['go',/\bpackage\s+main\b|\bfmt\.(?:Scan|Print)/],
+    ['java',/\bpublic\s+static\s+void\s+main\b|\bSystem\.(?:out|in|err)\b|\bimport\s+java\.|\bScanner\s+\w+\s*=|\b(?:public|private|protected)\s+(?:(?:final|abstract)\s+)?(?:class|record|enum)\s+\w+/],
+    ['cpp',/#include\s*<(?:iostream|bits\/stdc\+\+\.h|vector|string|algorithm|cstdio)>|using\s+namespace\s+std|\bstd::|\b(?:cout\s*<<|cin\s*>>)/],
+    ['c',/#include\s*<(?:stdio|stdlib|string)\.h>|\bint\s+main\s*\(|(?<![.\w])(?:printf|scanf)\s*\(/],
     ['typescript',/:\s*(number|string|boolean|any)\b|interface\s+\w+|\bas\s+(number|string|boolean)\b/i],
-    ['go',/package\s+main|fmt\.Print/i],
+
     ['swift',/import\s+Foundation|\bfunc\s+\w+\s*\([^)]*:\s*[A-Z]\w*|\)\s*->\s*[A-Z]\w*|\b(?:let|var)\s+\w+\s*:\s*[A-Z]\w*/],
-    ['python',/\bdef\s+\w+|\bprint\s*\(/i],
+    ['swift',/\b(?:let|var)\s+\w+\s*=[^;\n]*\n[\s\S]*\bprint\s*\(/],
+    ['python',/^\s*(?:def\s+\w+\s*\(.*\)\s*:|from\s+\w+\s+import\b|import\s+\w+\s*$)|(?<![.\w])(?:print|input)\s*\(/m],
     ['javascript',/console\.log|\bconst\s+\w+\s*=|\blet\s+\w+\s*=|\bfunction\s+\w+\s*\(/i],
     ['kotlin',/\bfun\s+main|\bprintln\s*\(/i],
     ['ruby',/\bputs\s+|\bdo\s*\|/i],
@@ -1205,9 +1385,10 @@ function detectLanguageFromCode(code){
     ['sql',/^\s*(select|insert|update|delete|create|alter)\b/im],
     ['css',/(?:^|\n)\s*(?!(?:public|private|protected|class|interface|enum|record|switch|case|if|else|for|while|do|try|catch|finally|static|final|import|package)\b)(?:[.#]?[A-Za-z_][\w-]*|\*|:{1,2}[\w-]+)(?:[ \t]*(?:,|>|~|\+)?[ \t]*(?:[.#]?[A-Za-z_][\w-]*|\*|:{1,2}[\w-]+|\[[^\]\n]+\]))*[ \t]*\{[^{}]*\b(?:--[\w-]+|[a-z-]+)\s*:\s*[^{};]+;/im]
   ];
-  return tests.find(([,pattern])=>pattern.test(code))?.[0]||null;
+  const masked=stripCodeStringsAndComments(code,'cpp');
+  return tests.find(([,pattern])=>pattern.test(masked))?.[0]||null;
 }
-function detectLanguage(){const code=$('#code').value;const language=detectLanguageFromCode(code);if(!language){status('● Could not detect language',true);return}invalidateCurrentRun();$('#language').value=language;$('#file').textContent=codes[language]?.[0]||'main.'+(EXT[language]||'txt');$('#detect').textContent='✓ '+LABELS[language];updateWeb();status('✦ Detected '+LABELS[language]);$('#output').textContent='Detected '+LABELS[language]+'. Your code was not changed. Press Analyze & visualize.'}
+function detectLanguage(){const code=$('#code').value;const language=detectLanguageFromCode(code);if(!language){status('● Could not detect language',true);return}invalidateCurrentRun();$('#language').value=language;$('#file').textContent=codes[language]?.[0]||'main.'+(EXT[language]||'txt');$('#detect').textContent='✓ '+LABELS[language];resetLiveInputUI();stop();hidePreview();updateWeb();renderInputPromptGuidance(language,code,estimatedInputCount(language,code));showSidePanel('consolePanel');status('✦ Detected '+LABELS[language]);$('#output').textContent='Detected '+LABELS[language]+'. Your code was not changed. Press Run & trace.'}
 async function health(){
   const el=$('#serverStatus');
   const state=await fetchBackendHealth(10000);
@@ -1219,8 +1400,24 @@ async function health(){
   el.textContent='● Backend sleeping — will wake on Run';
   el.className='server-pill warning';
 }
-function openBrowser(){const blob=new Blob([buildDoc($('#language').value,$('#code').value)],{type:'text/html'});window.open(URL.createObjectURL(blob),'_blank')}
+function openBrowser(){
+  const doc=buildDoc($('#language').value,$('#code').value);
+  const wrapper='<!doctype html><title>TraceLab preview</title><iframe sandbox="allow-scripts" style="position:fixed;inset:0;width:100%;height:100%;border:0" srcdoc="'+esc(doc)+'"></iframe>';
+  const url=URL.createObjectURL(new Blob([wrapper],{type:'text/html'}));
+  window.open(url,'_blank','noopener,noreferrer');
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
 $('#run').addEventListener('click',()=>runProgram(false));
+$('#stopRun').addEventListener('click',cancelRun);
+$('#runRaw').addEventListener('click',()=>runProgram(false));
+$('#rawMode').addEventListener('change',()=>{
+  const raw=$('#rawMode').checked;
+  $('#rawPanel').hidden=!raw;
+  $('#inputPanel').hidden=raw;
+  resetInputCollection();
+  if(raw)$('#rawInput').focus();
+  else renderInputPromptGuidance($('#language').value,$('#code').value,estimatedInputCount($('#language').value,$('#code').value));
+});
 $('#reset').addEventListener('click',()=>{
   invalidateCurrentRun();stop();loadSample();resetLiveInputUI();renderMainLogicProgram();
   const lang=$('#language').value,code=$('#code').value,count=estimatedInputCount(lang,code);
@@ -1252,10 +1449,9 @@ $('#programInput').addEventListener('input',()=>{
   if(inputCollectionActive)buttonLabelForNextStep();
 });
 $('#programInput').addEventListener('keydown',event=>{
-  if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();
-    if(inputCollectionActive)storeProgramInput(true);
-    else if(stdinStored){status('● Inputs are stored. The program will run when you press Analyze & visualize.');}
-    else storeProgramInput(true);
+  if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){
+    event.preventDefault();
+    if(!event.repeat&&inputCollectionActive&&!$('#run').disabled)storeProgramInput(true);
   }
 });
 $('#code').addEventListener('input',()=>{
@@ -1263,7 +1459,7 @@ $('#code').addEventListener('input',()=>{
   const currentLang=$('#language').value,currentCode=$('#code').value,currentCount=estimatedInputCount(currentLang,currentCode);
   $('#inputPanel').classList.toggle('show',currentCount>0||Object.prototype.hasOwnProperty.call(WANDBOX_RUNTIMES,currentLang));
   renderInputPromptGuidance(currentLang,currentCode,currentCount);
-});$('#code').addEventListener('scroll',()=>{$('#nums').style.transform=`translateY(${-$('#code').scrollTop}px)`});$('#menuBtn').addEventListener('click',()=>{$('#siteNav').classList.toggle('open')});document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();runProgram()}if(document.activeElement!==$('#code')&&e.key==='ArrowRight'){e.preventDefault();$('#next').click()}if(document.activeElement!==$('#code')&&e.key==='ArrowLeft'){e.preventDefault();$('#prev').click()}});$('#year').textContent=new Date().getFullYear();
+});$('#code').addEventListener('scroll',()=>{$('#nums').style.transform=`translateY(${-$('#code').scrollTop}px)`});$('#menuBtn').addEventListener('click',()=>{$('#siteNav').classList.toggle('open')});document.addEventListener('keydown',e=>{if(e.defaultPrevented||e.isComposing||e.repeat||(e.target!==$('#code')&&e.target.closest?.('input,textarea,select,[contenteditable]')))return;if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();runProgram()}if(document.activeElement!==$('#code')&&e.key==='ArrowRight'){e.preventDefault();$('#next').click()}if(document.activeElement!==$('#code')&&e.key==='ArrowLeft'){e.preventDefault();$('#prev').click()}});$('#year').textContent=new Date().getFullYear();
 $('#code').addEventListener('input',renderMainLogicProgram);
 $('#language').addEventListener('change',renderMainLogicProgram);
 $('#detect').addEventListener('click',renderMainLogicProgram);
@@ -1275,7 +1471,7 @@ $('#language').addEventListener('change',renderLanguageCards);
 document.querySelectorAll('.ide-tab').forEach(tab=>tab.addEventListener('click',()=>showSidePanel(tab.dataset.panel)));
 $('#feedbackForm').addEventListener('submit',submitFeedback);
 $('#saveCode').addEventListener('click',saveCode);
-$('#sendInput').addEventListener('click',()=>showSidePanel('ioPanel'));
+
 $('#code').addEventListener('input',updateCompletions);
 $('#code').addEventListener('keyup',event=>{if(!['ArrowUp','ArrowDown','Enter','Tab','Escape'].includes(event.key))updateCompletions()});
 $('#code').addEventListener('click',updateCompletions);
@@ -1294,7 +1490,7 @@ const initialLang=$('#language').value,initialCode=$('#code').value,initialInput
 $('#inputPanel').classList.toggle('show',initialInputCount>0||Object.prototype.hasOwnProperty.call(WANDBOX_RUNTIMES,initialLang));
 renderInputPromptGuidance(initialLang,initialCode,initialInputCount);
 warmBackendInBackground();
-setInterval(warmBackendInBackground,8*60*1000);
+
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)warmBackendInBackground()});
 </script>
 </body>

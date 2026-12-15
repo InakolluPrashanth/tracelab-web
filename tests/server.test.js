@@ -24,9 +24,11 @@ global.fetch = async (url, options = {}) => {
     return jsonResponse([
       { name: 'tsc-head', language: 'TypeScript' },
       { name: 'gcc-head-c', language: 'C' },
+      { name: 'clang-head-c', language: 'C' },
       { name: 'gcc-head', language: 'C++' },
       { name: 'openjdk-head', language: 'Java' },
-      { name: 'go-head', language: 'Go' },
+      { name: 'go-1.9', language: 'Go' },
+      { name: 'go-1.21', language: 'Go' },
       { name: 'swift-head', language: 'Swift' },
       { name: 'swift-5.9', language: 'Swift' },
       { name: 'ruby-head', language: 'Ruby' },
@@ -39,7 +41,14 @@ global.fetch = async (url, options = {}) => {
   if (address.endsWith('/compile.json')) {
     compileRequest = JSON.parse(options.body);
     compileRequests.push(compileRequest);
-    if (compileRequest.code.includes('provider-error')) {
+    if (compileRequest.code === 'offline-container' && compileRequests.at(-2)?.code !== 'offline-container') {
+      return jsonResponse({status:'1',compiler_error:'Error: OCI runtime error: crun: clone: Resource temporarily unavailable'});
+    }
+    if (compileRequest.code === 'exit-seven') return jsonResponse({status:'7'});
+    if (compileRequest.code === 'signal-test') return jsonResponse({signal:'Segmentation fault',program_output:'begin\n'});
+    if (compileRequest.code === 'broken-json') return jsonResponse({message:'missing result'});
+    if (compileRequest.code === 'warning') return jsonResponse({status:'0',compiler_error:'warning: unused x',program_output:'  42  \n'});
+    if (compileRequest.code === 'provider-error') {
       return jsonResponse({ message: 'Wandbox maintenance window' }, 503);
     }
     if (compileRequest.code.includes('swift-runner-unavailable') &&
@@ -173,7 +182,8 @@ test('rejects invalid execution requests clearly', async () => {
   assert.match(result.data.error, /unsupported language/i);
 
   result = await request('/api/execute', { language: 'c', code: 'int main() {}', stdin: 42 });
-  assert.equal(result.response.status, 413);
+  assert.equal(result.response.status, 400);
+  assert.match(result.data.error, /must be text/);
 
   result = await request('/api/execute', { language: 'c', code: 'int main() {}', stdin: 'x'.repeat(8001) });
   assert.equal(result.response.status, 413);
@@ -205,11 +215,12 @@ test('forwards multiline input unchanged for every hosted runtime', async () => 
     assert.equal(result.data.ok, true, `${language} should succeed`);
     assert.equal(compileRequest.compiler, {
       typescript: 'tsc-head', c: 'gcc-head-c', cpp: 'gcc-head', java: 'openjdk-head',
-      go: 'go-head', swift: 'swift-head', ruby: 'ruby-head', php: 'php-head',
+      go: 'go-1.21', swift: 'swift-head', ruby: 'ruby-head', php: 'php-head',
       perl: 'perl-head', bash: 'wandbox-bash', sql: 'wandbox-sqlite3'
     }[language]);
     assert.equal(compileRequest.stdin, stdin, `${language} must preserve line breaks and spaces`);
-    assert.equal(result.data.output, 'input=42\nhello world');
+    assert.equal(result.data.output, 'input=' + stdin);
+    assert.equal(result.data.stdout, 'input=' + stdin);
   }
 });
 
@@ -285,6 +296,7 @@ test('emails feedback when SMTP is configured and still records it in Render log
       assert.equal(options.host, 'smtp.example.test');
       assert.equal(options.port, 587);
       assert.equal(options.secure, false);
+      assert.equal(options.requireTLS, true);
       return { sendMail: async message => { sentMessage = message; return { messageId: 'fake-id' }; } };
     };
     try {
@@ -341,4 +353,47 @@ test('returns helpful errors for malformed JSON and unknown API routes', async (
   assert.equal(removedAssistantGet.response.status, 404);
   const removedAssistantPost = await request('/api/assistant', { prompt: 'hello' });
   assert.equal(removedAssistantPost.response.status, 404);
+});
+
+test('handles a container startup failure with one alternative compiler', async () => {
+  const start = compileRequests.length;
+  const result = await request('/api/execute', {language:'c', code:'offline-container', stdin:'19'});
+  assert.equal(result.data.output, 'input=19');
+  assert.equal(new Set(compileRequests.slice(start).map(c=>c.compiler)).size, 2);
+});
+
+test('rejects an incomplete provider result rather than reporting success', async () => {
+  const result=await request('/api/execute',{language:'c',code:'broken-json'});
+  assert.equal(result.response.status,502);
+  assert.equal(result.data.ok,false);
+});
+
+test('reports process failures, signals and warnings without losing output', async () => {
+  const execute=code=>request('/api/execute',{language:'c',code});
+  const exit=await execute('exit-seven');
+  assert.equal(exit.data.ok,false);
+  assert.equal(exit.data.exitCode,7);
+  assert.match(exit.data.output,/Exit code: 7/);
+  const signal=await execute('signal-test');
+  assert.equal(signal.data.ok,false);
+  assert.match(signal.data.output,/begin\nSignal: Segmentation fault/);
+  const success=await execute('warning');
+  assert.equal(success.data.ok,true);
+  assert.equal(success.data.stdout,'  42  \n');
+  assert.match(success.data.output,/warning: unused x/);
+});
+
+test('Java finds main after a nested class', async () => {
+  const code='public class ListDemo { static class Node {int x;} public static void main(String[] args){System.out.println(1);} }';
+  await request('/api/execute',{ language:'java', code });
+  assert.match(compileRequest.code,/class prog \{ static class Node/);
+});
+
+test('rejects invalid input types before contacting the provider', async () => {
+  const count = compileRequests.length;
+  for (const stdin of [false, 42, [], {}]) {
+    const result = await request('/api/execute', { language:'c', code:'int main(){}', stdin });
+    assert.equal(result.response.status, 400);
+  }
+  assert.equal(compileRequests.length, count);
 });
