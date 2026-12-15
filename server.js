@@ -1,5 +1,5 @@
 const express = require('express');
-const rateLimit = require('express-rate-limit');
+const { rateLimit } = require('express-rate-limit');
 const path = require('path');
 const nodemailer = require('nodemailer');
 
@@ -43,6 +43,7 @@ app.use('/api', (req, res, next) => {
 app.use('/api', rateLimit({
   windowMs: 60 * 1000,
   max: 20,
+  skip: req => req.method === 'GET' && req.path === '/health',
   standardHeaders: true,
   legacyHeaders: false,
   message: { ok: false, error: 'Too many requests. Please wait a minute and try again.' }
@@ -98,7 +99,7 @@ function normalizeLanguage(value) {
     if (typeof candidate === 'string') language = candidate.trim().toLowerCase();
   }
   const aliases = { 'c++': 'cpp', 'sql / sqlite': 'sql', 'typescript': 'typescript' };
-  return aliases[language] || language;
+  return Object.hasOwn(aliases, language) ? aliases[language] : language;
 }
 
 async function readJson(response) {
@@ -164,7 +165,7 @@ async function listWandboxCompilers(language) {
     if (diff) return diff;
     const aHead = /head/i.test(a.name), bHead = /head/i.test(b.name);
     if (aHead !== bHead) return aHead ? 1 : -1;
-    return a.name.localeCompare(b.name);
+    return b.name.localeCompare(a.name, 'en', { numeric: true });
   });
   return candidates;
 }
@@ -172,7 +173,8 @@ async function listWandboxCompilers(language) {
 function isWandboxRunnerUnavailable(data) {
   const diagnostic = [data?.compiler_message, data?.compiler_output, data?.compiler_error]
     .filter(Boolean).join('\n');
-  return /catatonit:\d+\).*failed to exec pid1: No such file or directory/i.test(diagnostic);
+  if (data?.program_output || data?.program_error || data?.program_message) return false;
+  return /catatonit:\d+\).*failed to exec pid1: No such file or directory|OCI runtime error:[^\n]*\b(?:crun|runc)\b[^\n]*(?:clone|resource temporarily unavailable)/i.test(diagnostic);
 }
 
 async function compileWithWandbox(compiler, code, stdin) {
@@ -191,7 +193,10 @@ async function compileWithWandbox(compiler, code, stdin) {
       error.statusCode = 502;
       throw error;
     }
-    if (!data || typeof data !== 'object' || Array.isArray(data)) {
+    const hasStatus = /^\d+$/.test(String(data?.status));
+    const hasDiagnostic = ['signal', 'compiler_message', 'compiler_error', 'program_error']
+      .some(key => typeof data?.[key] === 'string' && data[key].trim());
+    if (!hasStatus && !hasDiagnostic) {
       const error = new Error('Wandbox returned an unexpected execution response.');
       error.statusCode = 502;
       throw error;
@@ -215,7 +220,7 @@ async function executeOnWandbox(language, code, stdin) {
   // Core` work without requiring users to know Wandbox's internal filename.
   if (language === 'java') code = normalizeJavaEntryClass(code);
   const compilers = await listWandboxCompilers(language);
-  const candidates = language === 'swift' ? compilers : compilers.slice(0, 1);
+  const candidates = compilers.slice(0, 2);
   let lastResult;
   for (const compiler of candidates) {
     lastResult = await compileWithWandbox(compiler, code, stdin);
@@ -280,8 +285,15 @@ function normalizeJavaEntryClass(source) {
   for (let i = 0; i < declarations.length; i++) {
     const match = declarations[i];
     const start = match.index;
-    const end = declarations[i + 1]?.index ?? source.length;
-    const segment = code.slice(start, end);
+    const open = code.indexOf('{', start);
+    if (open < 0) continue;
+    // Ignore nested class bodies when locating the entry method.
+    let depth = 1, segment = '';
+    for (let j = open + 1; j < code.length && depth; j++) {
+      if (code[j] === '{') depth++;
+      else if (code[j] === '}') depth--;
+      else if (depth === 1) segment += code[j];
+    }
     if (!/\bstatic\s+void\s+main\s*\(/.test(segment)) continue;
     const oldName = match[1];
     if (oldName === 'prog') return source;
@@ -348,13 +360,14 @@ app.post('/api/execute', async (req, res) => {
   if (typeof code !== 'string') return res.status(400).json({ ok: false, error: 'No source code was received. Paste or type code into the editor, then try again.' });
   if (!code.trim()) return res.status(400).json({ ok: false, error: 'The code editor is empty. Add code before running it.' });
   if (code.length > 18000) return res.status(413).json({ ok: false, error: 'Code is limited to 18,000 characters.' });
-  if (typeof stdin !== 'string' || stdin.length > 8000) return res.status(413).json({ ok: false, error: 'Input is limited to 8,000 characters.' });
-  if (!SUPPORTED[language]) return res.status(400).json({ ok: false, error: `Unsupported language: ${language}` });
+  if (typeof stdin !== 'string') return res.status(400).json({ ok: false, error: 'Program input must be text.' });
+  if (stdin.length > 8000) return res.status(413).json({ ok: false, error: 'Input is limited to 8,000 characters.' });
+  if (!Object.hasOwn(SUPPORTED, language)) return res.status(400).json({ ok: false, error: `Unsupported language: ${language}` });
 
   try {
     const { data, compiler } = await executeOnWandbox(language, code, stdin);
-    const programOutput = String(data.program_output || '').trimEnd();
-    const programError = String(data.program_error || '').trimEnd();
+    const programError = String(data.program_error || '');
+    const programOutput = String(data.program_output ?? (programError ? '' : data.program_message) ?? '');
     const compilerOutput = String(data.compiler_output || '').trimEnd();
     const compilerError = String(data.compiler_error || '').trimEnd();
     const compilerMessage = String(data.compiler_message || '').trimEnd();
@@ -371,16 +384,23 @@ app.post('/api/execute', async (req, res) => {
         errorCode: 'provider_runner_unavailable'
       });
     }
-    const compileFailed = status == null && Boolean(compilerError || compilerMessage) && !programOutput;
-    const runtimeFailed = status == null && Boolean(programError) && !programOutput;
-    const failed = Boolean(signal) || (status !== null && status !== '0') || compileFailed || runtimeFailed;
+    const failed = Boolean(signal) || status !== '0';
+    const hasProgramOutput = Boolean(programOutput || programError);
     const parts = [];
+    if (compileMessage) {
+      const heading = failed && !signal && !hasProgramOutput ? 'Compilation failed' : 'Compiler diagnostics';
+      parts.push(heading + ':\n' + compileMessage);
+    }
     if (programOutput) parts.push(programOutput);
-    if (programError) parts.push(`stderr:\n${programError}`);
-    if (failed && compileMessage) parts.unshift(`Compilation failed:\n${compileMessage}`);
-    if (signal) parts.push(`Signal: ${signal}`);
-    const output = parts.join('\n') || '(No output — add an output statement such as cout, printf, println, or Console.WriteLine.)';
-    return res.json({ ok: !failed, output, runtime: SUPPORTED[language].name, compiler: compiler.name, executionTime: null, memoryUsed: null });
+    if (programError) parts.push('stderr:\n' + programError);
+    if (signal) parts.push('Signal: ' + signal);
+    if (status !== null && status !== '0') parts.push('Exit code: ' + status);
+    const output = parts.reduce((text, part) => text + (text && !text.endsWith('\n') ? '\n' : '') + part, '') || '(No output.)';
+    return res.json({
+      ok: !failed, output, stdout: programOutput, stderr: programError, diagnostics: compileMessage,
+      exitCode: status === null ? null : Number(status), signal: signal || null,
+      runtime: SUPPORTED[language].name, compiler: compiler.name, executionTime: null, memoryUsed: null
+    });
   } catch (error) {
     return res.status(error.statusCode || 503).json({ ok: false, error: error.message || 'Wandbox execution service is temporarily unavailable.', retryable: error.statusCode !== 501 });
   }
@@ -426,6 +446,7 @@ app.post('/api/feedback', async (req, res) => {
       host: smtp.host,
       port: smtp.port,
       secure: smtp.secure,
+      requireTLS: !smtp.secure,
       auth: { user: smtp.user, pass: smtp.pass },
       connectionTimeout: 8000,
       greetingTimeout: 8000,

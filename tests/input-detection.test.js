@@ -10,7 +10,9 @@ const helperEnd = html.indexOf('function renderInputPromptGuidance', helperStart
 assert.notEqual(helperStart, -1, 'input detector should exist in the page');
 assert.notEqual(helperEnd, -1, 'input detector helpers should have a stable boundary');
 
-const context = { extractPromptTexts: () => [] };
+const context = {};
+const promptCode = html.slice(html.indexOf('function extractPromptTexts'), html.indexOf('function cleanOutput'));
+vm.runInNewContext(promptCode,context);
 vm.runInNewContext(`${html.slice(helperStart, helperEnd)}
 globalThis.detectInputCount=inputCount;
 globalThis.detectEstimatedInputCount=estimatedInputCount;
@@ -28,10 +30,10 @@ const outputContext = { extractPromptTexts: () => ['Enter 5 integers:'] };
 vm.runInNewContext(`${html.slice(outputStart, outputEnd)}\nglobalThis.cleanCompilerOutput=cleanOutput;`, outputContext);
 
 const mismatchStart = html.indexOf('function mismatch(');
-const mismatchEnd = html.indexOf('function detectLanguageFromCode(', mismatchStart);
+const mismatchEnd = html.indexOf('function detectLanguage()', mismatchStart);
 assert.notEqual(mismatchStart, -1, 'language mismatch detector should exist');
 assert.notEqual(mismatchEnd, -1, 'language mismatch detector should have a stable boundary');
-const mismatchContext = { LABELS: { c: 'C', javascript: 'JavaScript', typescript: 'TypeScript' } };
+const mismatchContext = { stripCodeStringsAndComments: context.stripCodeStringsAndComments, LABELS: { c: 'C', javascript: 'JavaScript', typescript: 'TypeScript' } };
 vm.runInNewContext(`${html.slice(mismatchStart, mismatchEnd)}\nglobalThis.detectLanguageMismatch=mismatch;`, mismatchContext);
 
 test('accepts JavaScript-compatible code when TypeScript is selected', () => {
@@ -365,4 +367,41 @@ test('recognizes temporary Wandbox worker failures for a single retry', () => {
   assert.equal(context.detectTransientCompilerError('Error: OCI runtime error: crun: clone: Resource temporarily unavailable'), true);
   assert.equal(context.detectTransientCompilerError('Resource temporarily unavailable'), true);
   assert.equal(context.detectTransientCompilerError('Compilation failed: expected ; before }'), false);
+});
+
+test('uses the actual prompt at each read and ignores comments and printed output', () => {
+  const code='// printf("Enter fake: ");\nint x,y; printf("Enter n: "); scanf("%d",&x); printf("Enter n: "); scanf("%d",&y); printf("Input result: ");';
+  assert.deepEqual(Array.from(context.buildInputPromptSteps('c',code)),['Enter n:','Enter n:']);
+  assert.equal(context.inputCount('python','x=9//2 + int(input("x"))'),1);
+});
+
+test('chooses Java before C printf and follows the selected branch with original labels', () => {
+  const code='import java.util.*; public class Main { public static void main(String[] args) { Scanner s=new Scanner(System.in); System.out.printf("Enter choice: "); int c=s.nextInt(); switch(c){ case 1: System.out.print("Enter a phrase: "); s.nextLine(); String name=s.nextLine(); break; case 2: String word=s.next(); break; } } }';
+  assert.equal(mismatchContext.detectLanguageFromCode(code),'java');
+  assert.deepEqual(Array.from(context.buildInputPromptSteps('java',code)),['Enter choice:']);
+  assert.deepEqual(Array.from(context.buildInputPromptSteps('java',code,['1'])),['Enter choice:','Enter a phrase:']);
+  assert.equal(context.estimatedInputCount('java','int n=sc.nextInt(); String line=sc.nextLine();'),2);
+  assert.equal(mismatchContext.detectLanguageFromCode('package main\nfunc main(){fmt.Printf("x")}'),'go');
+  assert.equal(mismatchContext.detectLanguageFromCode('console.log("<div>printf()")'),'javascript');
+});
+
+test('typed scalar reads reject bad numbers and respect multi-value scanf', () => {
+  const check=context.validateInteractiveAnswer;
+  for(const [lang,code] of [['c','scanf("%d",&x);'],['cpp','int x; cin>>x;'],['python','x=int(input())'],['java','int n=sc.nextInt();'],['javascript','const x=Number(prompt());']]){
+    assert.match(check(lang,code,'abc'),/integer|number/,lang);
+    assert.equal(check(lang,code,'-3'),'',lang);
+  }
+  assert.match(check('java','int n=sc.nextInt();','2147483648'),/between/);
+  assert.equal(check('c','scanf("%d %lf",&i,&x);','4 -1.25e3'),'');
+  assert.match(check('c','scanf("%d %d",&i,&x);','1'),/2 numeric/);
+  assert.equal(check('python','name=input(); data=input().split()','Jaya'),'');
+  assert.equal(check('c','scanf("%x",&i);','0xff'),'');
+});
+
+test('resolves Java length, C capacity and the scalar after an array', () => {
+  const code='int a[100],temp[100]; int n,i,key; scanf("%d",&n); for(i=0;i<n;i++)scanf("%d",&a[i]); scanf("%d",&key);';
+  assert.match(context.validateInteractiveAnswer('c',code,'101'),/100 elements/);
+  assert.match(context.validateInteractiveAnswer('c',code,'abc',['2','4','5']),/integer/);
+  const java='int[] a = new int[3]; for(int i=0;i<a.length;i++){ a[i]=sc.nextInt(); }';
+  assert.deepEqual(Array.from(context.buildInputPromptSteps('java',java)),['Enter a[0]','Enter a[1]','Enter a[2]']);
 });
