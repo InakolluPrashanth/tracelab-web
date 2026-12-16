@@ -67,6 +67,90 @@
 @keyframes io-input-pulse{0%,100%{box-shadow:inset 0 0 0 1px #f5c04855,0 0 0 #f5c04800}50%{box-shadow:inset 0 0 0 1px #ffd15a,0 0 12px #f5c04888}}
 @media(prefers-reduced-motion:reduce){.ide-tab.needs-input,.ide-tab.active.needs-input{animation:none;outline:2px solid #ffd15a;outline-offset:-2px}}
 </style>
+<style>
+/* Dry run uses the same dark palette in the editor and on the timeline. */
+#dryPanel[hidden],#dryPanel [hidden],#dryRun[hidden]{display:none}
+#dryRun,.dry button,.dry select{font:inherit;line-height:1.25;cursor:pointer}
+#dryRun,.dry #dryRecord{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid #475881;color:#cddaff;background:#1c2949;border-radius:9px;padding:10px 15px;font-size:13px;font-weight:700;min-height:38px;white-space:nowrap}
+#dryRun:hover,.dry #dryRecord:hover{background:#263862;border-color:#899fff}
+#dryRun:disabled,.dry button:disabled{opacity:.48;cursor:default}
+#dryRun:focus-visible,.dry :focus-visible{outline:2px solid #9bb6ff;outline-offset:3px}
+.dry{--tint:#a7baff;--dr-bg:#101727;--dr-line:#2b3751;--mint:#67e2bf;--dr-ink:#eff3ff;color:var(--dr-ink);background:var(--dr-bg);border:1px solid var(--dr-line);margin-top:18px;border-radius:16px;overflow:hidden;scroll-margin-top:90px;font-size:14px;line-height:1.5;text-align:left;color-scheme:dark}
+.dr-head,.dr-controls,.dr-buttons,.dr-legend,.dr-footer,.dr-legend span{display:flex;align-items:center}
+.dr-head,.dr-controls,.dr-footer{gap:16px;padding:18px 22px;flex-wrap:wrap}
+.dr-head{background:#141d32}
+.dr-icon{border-radius:11px;background:#223355;color:#b6c7ff;display:grid;place-items:center;width:42px;height:42px;flex:none}
+.dr-heading{flex:1;min-width:150px}
+.dry h2,.dry h3,.dry p{margin:0}
+.dry h2{color:var(--dr-ink);font-size:19px;font-weight:750;letter-spacing:-.4px;line-height:1.35}
+.dry p{color:#b0bdd6;font-size:13px;line-height:1.5}
+.dry[data-state="error"] #dryHint{color:#ffc288}
+#dryCount{padding:6px 11px;border-radius:7px;background:#253459;color:#cedeFF;font:600 13px/1.4 ui-monospace,monospace}
+.dr-controls{border-block:1px solid var(--dr-line);background:#10182b;padding-block:13px;gap:20px}
+.dr-buttons{gap:7px;flex-shrink:0}
+.dr-buttons button,.dry select{color:#e6ecff;background:#1b263e;font-weight:650;border:1px solid #33405c;border-radius:8px;padding:8px 12px;min-height:36px;min-width:37px}
+.dr-buttons button:hover:enabled,.dry select:hover{background:#2c3a59}
+.dry #dryPlay{min-width:96px;background:#a7bcff;color:#101831;border-color:#a7bcff}
+.dry #dryPlay:hover{background:#c1d0ff}
+#dryPosition{min-width:88px;flex:1;accent-color:#91adff;cursor:pointer;height:20px;margin:0}
+.dry #drySpeed{width:auto;min-width:78px;font-size:13px}
+.dr-live{display:grid;grid-template-columns:minmax(0, .85fr) minmax(0, 1.15fr)}
+.dr-focus,.dr-watch{min-width:0;padding:22px}
+.dr-focus{border-right:1px solid var(--dr-line)}
+.dr-caption,.dry h3{display:block;font-size:11px;color:var(--tint);font-weight:700;letter-spacing:1.4px;text-transform:uppercase}
+#dryStatement{display:block;font:600 16px/1.65 ui-monospace,Consolas,monospace;color:#f3f6ff;overflow-wrap:anywhere;margin:10px 0}
+#dryChange{color:#bed1f5;overflow-wrap:anywhere;font-size:14px;min-height:24px}
+#dryValues{margin-top:11px;display:flex;flex-wrap:wrap;gap:9px}
+.dr-variable,.dr-array{max-width:100%;min-width:58px;background:#19243a;border:1px solid #2e3b55;border-radius:9px;padding:8px 12px;display:flex;align-items:baseline;gap:12px;overflow-wrap:anywhere}
+.dr-variable b,.dr-array b{font:600 13px/1.5 ui-monospace,monospace;color:#c3ceea}
+.dr-variable code,.dr-array code{font:600 16px/1.5 ui-monospace,monospace;color:#f5f7ff}
+.dr-variable.dr-set,.dr-array code.dr-set{background:#123434;color:var(--mint);border-color:#286457}
+.dr-variable.dr-set code{color:var(--mint)}
+.dr-array{width:100%;flex-direction:column;gap:6px}
+.dr-cells{display:flex;gap:5px;overflow:auto;width:100%;padding-bottom:5px}
+.dr-cells span{display:grid;gap:3px;text-align:center;flex:none}
+.dr-cells small{font:11px/1.3 ui-monospace,monospace;color:#a5b4d1}
+.dr-cells code{padding:6px;min-width:37px;background:#0e1626;border:1px solid #364661;border-radius:6px;max-width:160px}
+.dr-legend,.dr-footer{justify-content:space-between;border-top:1px solid var(--dr-line)}
+.dr-legend{padding:13px 22px;font-size:14px}
+.dr-legend span{gap:7px;font-size:12px;color:#afbed9}
+.dr-legend i{height:8px;width:8px;border-radius:50%;background:var(--mint)}
+#dryHistory{overflow:auto;max-height:300px;scrollbar-color:#415174 #101727}
+#dryHistory table{width:100%;font:13px/1.4 ui-monospace,Consolas,monospace;border-spacing:0;border-collapse:separate;color:#c3cfe7}
+#dryHistory tr{cursor:pointer}
+#dryHistory td,#dryHistory th{border:0;border-bottom:1px solid #253149;white-space:nowrap;padding:11px 16px;text-align:left;font-size:13px;max-width:315px;overflow:hidden;text-overflow:ellipsis}
+#dryHistory th{position:sticky;top:0;z-index:2;background:#1b2841;color:#c7d4ed;font-weight:600}
+#dryHistory th:first-child,#dryHistory td:first-child{width:58px;text-align:center;position:sticky;left:0}
+#dryHistory td:first-child{background:var(--dr-bg)}
+#dryHistory th:first-child{z-index:3}
+#dryHistory button{color:var(--tint);font:inherit;background:none;padding:0 5px;border:none}
+#dryHistory td.dr-set{color:var(--mint);font-weight:bold}
+#dryHistory tr:hover td{background:#1b2843}
+#dryHistory tr[aria-current=true] td{background:#253558}
+#dryHistory tr[aria-current=true] td:first-child{box-shadow:inset 3px 0 var(--tint)}
+.dr-footer{border:0;padding-block:14px}
+.dr-footer p{flex:1;font-size:12px;min-width:180px}
+#dryBack{color:var(--tint);background:none;border:none;font-weight:600;font-size:13px}
+@media(max-width:720px){
+  .dry{scroll-margin-top:78px}
+  .dr-head,.dr-controls,.dr-footer,.dr-legend,.dr-focus,.dr-watch{padding:14px;gap:10px}
+  .dr-live{grid-template-columns:1fr}
+  .dr-focus{border-right:none;border-bottom:1px solid var(--dr-line)}
+  .dr-icon{display:none}
+  #dryPosition{order:3;flex-basis:100%}
+  .dr-controls{justify-content:space-between}
+  #dryHistory{max-height:235px}
+  #dryHistory td,#dryHistory th{padding:10px;max-width:202px}
+  .dr-buttons button{min-height:41px}
+  #dryRun,.dry #dryRecord{font-size:12px;padding:10px}
+}
+.dry #dryRecord[hidden]{display:none}
+.dry:focus{outline:none}
+.dr-result{display:flex;align-items:baseline;gap:20px;background:#0c1220;border-block:1px solid var(--dr-line);padding:12px 22px}
+.dr-result .dr-caption{flex-shrink:0}
+#dryOutput{background:none;border:0;color:#ebf2ff;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;max-height:84px;margin:0;padding:0;min-width:0;font:14px/1.5 ui-monospace,Consolas,monospace}
+@media(max-width:720px){.dr-result{padding:12px 14px;gap:10px;flex-direction:column;align-items:stretch}.dr-heading{min-width:140px}}
+</style>
 </head>
 <body>
 <header class="top">
@@ -85,7 +169,7 @@
   <div class="editor">
     <div class="bar"><div class="file"><i></i><span id="file">main.py</span></div><div class="bar-actions"><button class="detect" id="detect" type="button">✦ Auto-detect</button><button class="detect" id="openBrowser" type="button" style="display:none">↗ Open preview</button><select class="lang" id="language" aria-label="Select programming language"><optgroup label="Web"><option value="html">HTML</option><option value="css">CSS</option></optgroup><optgroup label="Popular"><option value="python" selected>Python 3</option><option value="javascript">JavaScript</option><option value="typescript">TypeScript</option><option value="c">C</option><option value="cpp">C++</option><option value="java">Java</option><option value="go">Go</option></optgroup><optgroup label="Modern & mobile"><option value="kotlin">Kotlin · walkthrough only</option><option value="swift">Swift</option></optgroup><optgroup label="Scripting & data"><option value="ruby">Ruby</option><option value="php">PHP</option><option value="perl">Perl</option><option value="bash">Bash</option><option value="sql">SQL</option></optgroup></select></div></div>
     <div class="codearea"><div class="nums" id="nums"></div><textarea id="code" spellcheck="false" aria-label="Code editor" autocomplete="off"></textarea><div class="code-completions" id="codeCompletions" role="listbox" aria-label="Code suggestions"></div></div>
-    <div class="runbar"><button class="run" id="run" type="button">▶ Run &amp; trace</button><button class="reset" type="button" id="stopRun" hidden>■ Stop</button><button class="reset" id="reset" type="button">↻ Reset</button><button class="save-code" id="saveCode" type="button">↓ Save</button><span class="saved" id="modeStatus">Python runs locally in your browser</span><span class="server-pill" id="serverStatus">● Checking backend…</span></div>
+    <div class="runbar"><button class="run" id="run" type="button">▶ Run &amp; trace</button><button id="dryRun" type="button" aria-controls="dryPanel" title="Record variable changes during execution" hidden><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2.5 2.5l8 5.5-8 5.5zM13 2.5v11"/></svg>Dry run</button><button class="reset" type="button" id="stopRun" hidden>■ Stop</button><button class="reset" id="reset" type="button">↻ Reset</button><button class="save-code" id="saveCode" type="button">↓ Save</button><span class="saved" id="modeStatus">Python runs locally in your browser</span><span class="server-pill" id="serverStatus">● Checking backend…</span></div>
     <div class="preview" id="previewWrap"><div class="chead"><span>Live preview</span><span style="color:#8792a8">Rendered in a sandboxed frame</span></div><iframe id="previewFrame" title="Live preview" sandbox="allow-scripts"></iframe></div>
   </div>
   <aside class="ide-side" aria-label="Code tools">
@@ -105,10 +189,41 @@
     <div class="side-panel" id="feedbackPanel" role="tabpanel"><div class="feedback-view"><h3>Send feedback</h3><p>Tell us what worked or what should improve. Feedback is recorded in Render logs and emailed when SMTP is configured. Don’t include passwords, API keys, or private information.</p><form class="feedback-form" id="feedbackForm"><label for="feedbackCategory">Type of feedback<select id="feedbackCategory" required><option value="">Choose one…</option><option value="idea">Feature idea</option><option value="bug">Report a bug</option><option value="other">Something else</option></select></label><label for="feedbackRating">How was your experience? (optional)<select id="feedbackRating"><option value="">Skip rating</option><option value="1">1 · Poor</option><option value="2">2 · Fair</option><option value="3">3 · Okay</option><option value="4">4 · Good</option><option value="5">5 · Great</option></select></label><label for="feedbackMessage">Your feedback<textarea id="feedbackMessage" minlength="5" maxlength="1500" required placeholder="Share an idea or tell us what went wrong…"></textarea></label><button class="feedback-submit" type="submit">Send feedback</button><div class="feedback-status" id="feedbackStatus" role="status" aria-live="polite"></div></form></div></div>
   </aside>
 </section>
-<section class="trace-workspace" aria-label="Program execution walkthrough"><div class="visual"><div class="bar"><span class="title">Program flow</span><span class="badge" id="badge">Step 1 of 1</span></div><div class="stage"><div class="line"></div><div class="pulse" id="pulse"></div><div class="node n1 active"><small id="node1Label">Start</small><span id="node1Icon">⚡</span></div><div class="node n2"><small id="node2Label">Analyze</small><span id="node2Icon">◆</span></div><div class="node n3"><small id="node3Label">Process</small><span id="node3Icon">?</span></div><div class="node n4"><small id="node4Label">Update</small><span id="node4Icon">↔</span></div><div class="node n5"><small id="node5Label">Output</small><span id="node5Icon">✓</span></div><p class="note" id="note"><b>Start</b> — waiting for your program.</p></div><div class="timeline"><div class="toptime"><strong id="stepname">Ready</strong><span id="lineref">line —</span></div><div class="tracks" id="tracks"><i class="track now"></i></div><div class="labels" id="labels"><span>Start</span></div><div class="controls"><div><button class="circle" id="prev" type="button">←</button><button class="circle" id="next" type="button">→</button><button class="play" id="play" type="button">▶ Play flow</button></div><select class="speed" id="speed"><option value="1400">1× speed</option><option value="800">1.5× speed</option><option value="500">2× speed</option></select></div></div></div></section>
+<section class="dry" id="dryPanel" tabindex="-1" aria-labelledby="dryTitle" hidden>
+  <div class="dr-head">
+    <div class="dr-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M9 9v11M13 13l2 2-2 2m4-4 2 2-2 2"/></svg></div>
+    <div class="dr-heading"><h2 id="dryTitle">Dry run</h2><p id="dryHint">Record your program to step through variable and array changes.</p></div>
+    <button type="button" id="dryRecord">Record dry run</button>
+    <span id="dryCount" hidden></span>
+  </div>
+  <div id="dryBody" hidden>
+    <div class="dr-controls">
+      <div class="dr-buttons">
+        <button id="dryPrev" type="button" aria-label="Previous step" title="Previous step">←</button>
+        <button id="dryPlay" type="button">▶ Play</button>
+        <button id="dryNext" type="button" aria-label="Next step" title="Next step">→</button>
+      </div>
+      <input type="range" aria-label="Dry run step" id="dryPosition" min="1" value="1">
+      <select aria-label="Playback speed" id="drySpeed"><option value="2400">0.5×</option><option value="1200" selected>1×</option><option value="600">2×</option><option value="300">4×</option></select>
+    </div>
+    <div class="dr-live">
+      <div class="dr-focus" aria-live="polite" aria-atomic="true">
+        <span id="dryLine" class="dr-caption"></span>
+        <code id="dryStatement"></code>
+        <div id="dryChange"></div>
+      </div>
+      <div class="dr-watch"><h3 class="dr-caption">Last recorded values</h3><div id="dryValues"></div></div>
+    </div>
+    <div class="dr-legend"><strong>Step history</strong><span><i></i> Changed value</span></div>
+    <div id="dryHistory" tabindex="0" role="region" aria-label="Recorded steps and variables"><table><thead></thead><tbody></tbody></table></div>
+    <div class="dr-result"><span class="dr-caption">Final output</span><pre id="dryOutput"></pre></div>
+    <div class="dr-footer"><p id="dryLimits"></p><button id="dryBack" type="button">↑ Back to editor</button></div>
+  </div>
+</section>
+<section class="trace-workspace" aria-label="Program execution walkthrough"><div class="visual"><div class="bar"><span class="title">Source walkthrough</span><span class="badge" id="badge">Step 1 of 1</span></div><div class="stage"><div class="line"></div><div class="pulse" id="pulse"></div><div class="node n1 active"><small id="node1Label">Start</small><span id="node1Icon">⚡</span></div><div class="node n2"><small id="node2Label">Analyze</small><span id="node2Icon">◆</span></div><div class="node n3"><small id="node3Label">Process</small><span id="node3Icon">?</span></div><div class="node n4"><small id="node4Label">Update</small><span id="node4Icon">↔</span></div><div class="node n5"><small id="node5Label">Output</small><span id="node5Icon">✓</span></div><p class="note" id="note"><b>Start</b> — waiting for your program.</p></div><div class="timeline"><div class="toptime"><strong id="stepname">Ready</strong><span id="lineref">line —</span></div><div class="tracks" id="tracks"><i class="track now"></i></div><div class="labels" id="labels"><span>Start</span></div><div class="controls"><div><button class="circle" id="prev" type="button">←</button><button class="circle" id="next" type="button">→</button><button class="play" id="play" type="button">▶ Play flow</button></div><select class="speed" id="speed"><option value="1400">1× speed</option><option value="800">1.5× speed</option><option value="500">2× speed</option></select></div></div></div></section>
 <section class="lower">
   <div class="card"><div class="tiny">What’s happening now</div><p id="insight"><strong>Ready.</strong> Run your program to build a source-driven trace.</p></div>
-  <div class="card"><div class="tiny">Live variables</div><div class="variables" id="vars"></div></div>
+  <div class="card"><div class="tiny">Walkthrough values</div><div class="variables" id="vars"></div></div>
 </section>
 <section class="logic-grid" aria-label="Main logic and code explanation">
   <div class="card logic-source"><div class="tiny">Main logic program</div><pre id="mainLogicProgram" class="main-logic-code" aria-live="polite">Key source lines appear here when you enter a program.</pre></div>
@@ -119,8 +234,9 @@
 </main>
 <section class="steps" id="how-it-works"><div class="section-head"><h2>How it works</h2><p>TraceLab reads the structure of your source and builds a flow from the instructions it actually finds.</p></div><div class="step-grid"><div class="step"><span class="num">1</span><h3>Write or paste code</h3><p>Use the built-in example or paste your own program.</p></div><div class="step"><span class="num">2</span><h3>Choose a language</h3><p>Choose one of 15 live runtimes, or use Kotlin for a source walkthrough.</p></div><div class="step"><span class="num">3</span><h3>Run & trace</h3><p>The flow is generated from your source instead of a fixed five-step story.</p></div></div></section>
 <section class="capabilities" id="capabilities"><div class="section-head"><h2>What actually runs</h2><p>Browser languages execute locally; hosted languages use the TraceLab backend.</p></div><div class="cap-grid"><div class="cap-card"><span class="badge">Live</span><h3>Python</h3><p>Runs in the browser with Pyodide.</p></div><div class="cap-card"><span class="badge">Live</span><h3>JavaScript</h3><p>Runs in a sandboxed browser frame.</p></div><div class="cap-card"><span class="badge">Live</span><h3>HTML &amp; CSS</h3><p>Rendered in the live preview.</p></div><div class="cap-card"><span class="badge">Hosted</span><h3>11 runtimes</h3><p>TypeScript, C, C++, Java, Go, Swift, Ruby, PHP, Perl, Bash and SQL run through TraceLab. Kotlin walkthroughs work, but Wandbox currently has no Kotlin compiler.</p></div></div></section>
-<section class="faq" id="faq"><div class="section-head"><h2>Frequently asked</h2></div><div class="faq-grid"><div class="faq-item"><h3>Does the flow use a fixed five-step algorithm?</h3><p>No. The number and meaning of timeline steps change with the source code.</p></div><div class="faq-item"><h3>Will every possible algorithm be understood perfectly?</h3><p>Not yet. The frontend provides a broad source-driven trace and recognizes common DSA patterns; exact runtime tracing for every language requires backend instrumentation.</p></div><div class="faq-item"><h3>Where does hosted code run?</h3><p>Hosted languages are sent to the TraceLab execution backend when you press Run.</p></div><div class="faq-item"><h3>Can I keep updating the public site?</h3><p>Yes. Replace and redeploy the HTML whenever you fix bugs or add features.</p></div></div></section>
+<section class="faq" id="faq"><div class="section-head"><h2>Frequently asked</h2></div><div class="faq-grid"><div class="faq-item"><h3>What can a dry run show?</h3><p>Dry run records Python locals and common changes to numbers and arrays in the main function of C, C++ and Java programs. Complex expressions, pointers and calls can be skipped. For ordinary execution use Run &amp; trace.</p></div><div class="faq-item"><h3>Will every possible algorithm be understood perfectly?</h3><p>Not yet. The frontend provides a broad source-driven trace and recognizes common DSA patterns; exact runtime tracing for every language requires backend instrumentation.</p></div><div class="faq-item"><h3>Where does hosted code run?</h3><p>Hosted languages are sent to the TraceLab execution backend when you press Run.</p></div><div class="faq-item"><h3>Can I keep updating the public site?</h3><p>Yes. Replace and redeploy the HTML whenever you fix bugs or add features.</p></div></div></section>
 <footer class="site-footer"><div class="foot-top"><div class="brand"><div class="mark">&gt;_</div>TraceLab</div><nav class="foot-links"><a href="#playground">Playground</a><a href="#how-it-works">How it works</a><a href="#capabilities">What runs live</a><a href="#faq">FAQ</a></nav></div><p class="foot-note">TraceLab traces source structure across 16 languages and executes 15 runtimes live. © <span id="year"></span> · Built for people learning to read code.</p></footer>
+<script src="./dry-run.js?v=1"></script>
 <script>
 const TRACE_BACKEND=(location.hostname==='127.0.0.1'||location.hostname==='localhost')?location.origin:'https://tracelab-free.onrender.com';
 const EXECUTE_URL=TRACE_BACKEND+'/api/execute';
@@ -198,6 +314,7 @@ function esc(v){return String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').repl
 function lineCount(){const c=$('#code'),n=$('#nums');n.innerHTML=c.value.split('\n').map((_,i)=>i+1).join('<br>');n.style.transform=`translateY(${-c.scrollTop}px)`}
 function status(text,error=false){$('#status').textContent=text;$('#status').classList.toggle('error-status',error)}
 function invalidateCurrentRun(){
+  dryViewer.reset();
   sourceRevision++;
   if(activeRunController){
     activeRunId++;
@@ -207,6 +324,7 @@ function invalidateCurrentRun(){
   }
 }
 function setRunBusy(busy){
+  dryViewer.busy(busy);
   $('#run').disabled=busy;
   $('#stopRun').hidden=!busy;
   $('#sendInput').disabled=busy||(!inputCollectionActive&&!stdinStored&&!inputPromptSteps.length);
@@ -265,7 +383,7 @@ function universalTrace(code){const lines=code.split('\n'),result=[makeStep('Sta
 function buildTrace(code){currentKind=detectKind(code);const dsa=dsaTrace(code,currentKind);return dsa&&dsa.length?dsa:universalTrace(code)}
 function setFlow(kind){const maps={generic:[['Start','⚡'],['Analyze','◆'],['Process','?'],['Update','↔'],['Output','✓']],bubble:[['Start','⚡'],['Compare','⇄'],['Check','?'],['Swap','↔'],['Sorted','✓']],selection:[['Start','⚡'],['Find min','⌕'],['Compare','?'],['Place','＋'],['Sorted','✓']],insertion:[['Start','⚡'],['Select','◆'],['Compare','?'],['Shift','↔'],['Sorted','✓']],binary:[['Start','⚡'],['Low','L'],['Middle','M'],['High','H'],['Result','✓']],linear:[['Start','⚡'],['Read','→'],['Compare','?'],['Next','→'],['Result','✓']],stack:[['Start','⚡'],['Push','↑'],['Top','◆'],['Pop','↓'],['Result','✓']],queue:[['Start','⚡'],['Enqueue','→'],['Front','◆'],['Dequeue','←'],['Result','✓']],linked:[['Head','⚡'],['Node','●'],['Next','→'],['Pointer','↗'],['End','✓']],tree:[['Root','⚡'],['Left','↙'],['Node','●'],['Right','↘'],['Visit','✓']],graph:[['Start','⚡'],['Queue','→'],['Visit','●'],['Explore','↗'],['Done','✓']]};const map=maps[currentKind]||maps.generic;map.forEach((x,i)=>{$('#node'+(i+1)+'Label').textContent=x[0];$('#node'+(i+1)+'Icon').textContent=x[1]});$('#labels').innerHTML=map.map(x=>`<span>${esc(x[0])}</span>`).join('')}
 function render(){if(!steps.length)return;const total=steps.length;const d=steps[step];$('#badge').textContent=`Step ${step+1} of ${total}`;$('#stepname').textContent=d.name;$('#lineref').textContent=d.line;$('#note').innerHTML=d.note;$('#insight').innerHTML=d.insight;$('#vars').innerHTML=d.vars||'';const p=[11,30,50,70,89][Math.min(4,Math.floor(step/Math.max(1,total/5)))];$('#pulse').style.left=p+'%';nodes.forEach((n,i)=>{const bucket=Math.floor(i*total/5);n.className='node n'+(i+1)+(step>bucket?' done':'')+(step>=bucket&&step<bucket+Math.max(1,total/5)?' active':'')});$('#tracks').innerHTML=Array.from({length:5},(_,i)=>{const a=i*total/5,b=(i+1)*total/5;return `<i class="track ${step>=b?'done':''} ${step>=a&&step<b?'now':''}"></i>`}).join('')}
-function play(){if(timer){stop();return}if(!steps.length)return;if(step>=steps.length-1){step=0;render();}$('#play').textContent='❚❚ Pause';$('#play').classList.add('playing');timer=setInterval(()=>{if(step>=steps.length-1){stop();return}step++;render()},Number($('#speed').value))}
+function play(){dryViewer.pause();if(timer){stop();return}if(!steps.length)return;if(step>=steps.length-1){step=0;render();}$('#play').textContent='❚❚ Pause';$('#play').classList.add('playing');timer=setInterval(()=>{if(step>=steps.length-1){stop();return}step++;render()},Number($('#speed').value))}
 function explainLogic(){const lines=$('#code').value.split('\n'),known=new Map(),items=[];for(let i=0;i<lines.length;i++){const text=lines[i].trim();if(!text||isMarkupLine(text))continue;const kind=classifyLine(text)[0];if(kind==='assign'||kind==='update'){if(!isImportantAssignment(text))continue;const detail=explainAssignment(text,i+1,known,lines,i);if(detail)items.push(detail)}else if(['input','output','decision','loop','compare','return'].includes(kind)){const desc={input:'The program reads a value from the user.',output:'The program displays a message or result.',decision:'A condition chooses which branch runs.',loop:'The loop repeats its body while its condition allows.',compare:'Values are compared to decide what happens next.',return:'The program returns a value or changes control flow.'};const arithmetic=kind==='output'?inlineArithmetic(text,known):null;items.push(arithmetic?'Line '+(i+1)+': '+arithmetic+', so the displayed result is '+arithmetic.split(' = ')[1]+'.':'Line '+(i+1)+': '+desc[kind])}}const summary=$('#logicSummary');summary.innerHTML=items.length?'<ol>'+items.slice(0,16).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>':'<strong>No important operations found yet.</strong> Paste code, then choose Analyze.'}
 function importantLogicLines(code,language){
   const keyKinds=new Set(['input','output','decision','loop','compare','return','data']);
@@ -1034,7 +1152,7 @@ function storeProgramInput(showConfirmation=true){
   if(showConfirmation){
     status(`● All ${pendingStdinValues.length} input values stored. Starting the program…`);
     // Execute only after the last answer has been collected and the full stdin array is ready.
-    runProgram(true);
+    runProgram(true,dryViewer.requested);
   }
   return [...pendingStdinValues];
 }
@@ -1106,7 +1224,8 @@ function runJS(code,values,signal){
   const dom=/\b(?:window|document)\s*[.[]/.test(stripCodeStringsAndComments(code,'javascript'));
   return runLocal('javascript',code,values,signal,dom);
 }
-async function executeLocal({lang,code,values},reply){
+async function executeLocal({lang,code,values,record},reply){
+  let recording=null;
   const limit=65536;
   let output='',index=0;
   function write(value){
@@ -1122,7 +1241,10 @@ async function executeLocal({lang,code,values},reply){
       const stream={write(bytes){write(decoder.decode(bytes,{stream:true}));return bytes.length;}};
       py.setStdout(stream);py.setStderr(stream);
       py.setStdin({stdin:()=>index<values.length?values[index++]:null});
-      try{await py.runPythonAsync(code);}
+      try{
+        const value=await py.runPythonAsync(code);
+        if(record&&typeof value==='string')recording=value;
+      }
       finally{py.runPython('import sys; sys.stdout.flush(); sys.stderr.flush()');write(decoder.decode());}
     }else{
       const describe=value=>{
@@ -1138,7 +1260,7 @@ async function executeLocal({lang,code,values},reply){
       const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
       await new AsyncFunction(code)();
     }
-    reply({ok:true,output:output||'(No output.)'});
+    reply({ok:true,output:output||'(No output.)',recording});
   }catch(error){
     reply({ok:false,output:output+(output&&!output.endsWith('\n')?'\n':'')+String(error?.toString?.()||error)});
   }
@@ -1159,7 +1281,7 @@ function startSandbox(execute){
     }catch(e){reply({ok:false,output:String(e)});}
   });
 }
-function runLocal(lang,code,values,signal,dom=false){
+function runLocal(lang,code,values,signal,dom=false,record=false){
   return new Promise(resolve=>{
     const frame=dom?$('#previewFrame'):document.createElement('iframe');
     const {port1,port2}=new MessageChannel();
@@ -1183,7 +1305,7 @@ function runLocal(lang,code,values,signal,dom=false){
       if(typeof result?.ok==='boolean'&&typeof result.output==='string')finish(result);
     };
     frame.sandbox='allow-scripts';
-    frame.onload=()=>{frame.onload=null;frame.contentWindow.postMessage({lang,code,values,dom},'*',[port2]);};
+    frame.onload=()=>{frame.onload=null;frame.contentWindow.postMessage({lang,code,values,dom,record},'*',[port2]);};
     frame.srcdoc='<!doctype html><body><script>('+startSandbox.toString()+')('+executeLocal.toString()+')<\/script>';
     if(dom)$('#previewWrap').style.display='block';
     else{frame.hidden=true;document.body.appendChild(frame);}
@@ -1244,7 +1366,7 @@ async function remote(lang,code,label,inputValues=[],runSignal=null){
       if(r.ok){
         const raw=String(d.output??d.stdout??d.stderr??'(No output.)');
         if(typeof d.ok!=='boolean')return {ok:false,output:'The compiler returned an unreadable response. Please run again.'};
-        return {ok:d.ok,unavailable:d.errorCode==='provider_runner_unavailable',output:cleanOutput(raw,code)};
+        return {ok:d.ok,unavailable:d.errorCode==='provider_runner_unavailable',output:cleanOutput(raw,code),stdout:d.stdout??'',stderr:d.stderr??''};
       }
       lastError=d.error||d.message||`HTTP ${r.status}`;
       if(r.status===502&&d.retryable===true&&attempt<2&&isTransientCompilerError(lastError)){await sleep(600);continue;}
@@ -1275,8 +1397,43 @@ function resetLiveInputUI(){
   $('#sendInput').textContent='Store answer & next →';
   resetInputCollection();
 }
-async function runProgram(inputReadyFromPrompt=false){
+async function recordDryRun(lang,code,label,values,signal,isCurrent){
+  const api=window.TraceLabDryRun;
+  const fail=(reason,output=reason)=>{
+    if(!isCurrent())return;
+    dryViewer.message(reason,true);
+    $('#output').textContent=output;
+    status('● Dry run unavailable',true);
+  };
+  try{
+    const plan=api.prepare(lang,code,stripCodeStringsAndComments);
+    if(plan.error){fail(plan.error);return;}
+    hidePreview();
+    dryViewer.message('Recording '+label+' values…');
+    status('● Recording '+label+'…');
+    const python=lang==='python';
+    const result=python?await runLocal(lang,plan.code,values,signal,false,true):
+      await remote(lang,plan.code,label,values,signal);
+    if(!isCurrent())return;
+    if(!result.ok){
+      const copyError='Could not record this program. Use Run & trace to check the original code.';
+      const output=result.output||copyError;
+      const safeOutput=!python&&output.includes(plan.marker.slice(1,-1))?copyError:output;
+      fail(result.unavailable?'Compiler unavailable. Try again in a moment.':copyError,safeOutput);
+      return;
+    }
+    const data=python?api.pythonResult(code,result.recording):api.decode(plan,result.stderr);
+    const text=python?result.output:[result.stdout,data.stderr?'stderr:\n'+data.stderr:''].filter(Boolean).join('\n');
+    $('#output').textContent=cleanOutput(text||'(No output.)',code);
+    dryViewer.show(data);
+    status(data.frames.length?'● Dry run recorded':'● Finished · no recorded changes');
+  }catch(e){
+    fail('Dry run could not follow this program. Use Run & trace to run the original code.');
+  }
+}
+async function runProgram(inputReadyFromPrompt=false,record=false){
   if($('#run').disabled)return;
+  if(!inputReadyFromPrompt)dryViewer.reset();
   clearTimeout(traceRefresh);
   showSidePanel('consolePanel');
   stop();step=0;
@@ -1296,12 +1453,18 @@ async function runProgram(inputReadyFromPrompt=false){
   const hostedRemote=Object.prototype.hasOwnProperty.call(WANDBOX_RUNTIMES,lang);
   // Wandbox is a batch API: provide all stdin lines before pressing Run.
   const inputState=prepareProgramInput(lang,code);
-  if(!inputState.ok)return;
+  dryViewer.requested=record&&!inputState.ok;
+  if(!inputState.ok){
+    if(record)dryViewer.message('Enter the requested inputs to start recording.');
+    return;
+  }
   const runController=new AbortController();activeRunController=runController;
   $('#inputPanel').classList.remove('required');setRunBusy(true);
   $('#output').textContent='Running the current code…';
   try{
-    if(lang==='javascript'||lang==='python'){
+    if(record){
+      await recordDryRun(lang,code,label,inputState.values,runController.signal,isCurrentRun);
+    }else if(lang==='javascript'||lang==='python'){
       status(lang==='python'?'● Starting Python…':'● Running JavaScript…');hidePreview();
       const result=await (lang==='python'?runLocal(lang,code,inputState.values,runController.signal):runJS(code,inputState.values,runController.signal));
       if(!isCurrentRun())return;
@@ -1388,7 +1551,7 @@ function detectLanguageFromCode(code){
   const masked=stripCodeStringsAndComments(code,'cpp');
   return tests.find(([,pattern])=>pattern.test(masked))?.[0]||null;
 }
-function detectLanguage(){const code=$('#code').value;const language=detectLanguageFromCode(code);if(!language){status('● Could not detect language',true);return}invalidateCurrentRun();$('#language').value=language;$('#file').textContent=codes[language]?.[0]||'main.'+(EXT[language]||'txt');$('#detect').textContent='✓ '+LABELS[language];resetLiveInputUI();stop();hidePreview();updateWeb();renderInputPromptGuidance(language,code,estimatedInputCount(language,code));showSidePanel('consolePanel');status('✦ Detected '+LABELS[language]);$('#output').textContent='Detected '+LABELS[language]+'. Your code was not changed. Press Run & trace.'}
+function detectLanguage(){const code=$('#code').value;const language=detectLanguageFromCode(code);if(!language){status('● Could not detect language',true);return}invalidateCurrentRun();$('#language').value=language;dryViewer.reset();$('#file').textContent=codes[language]?.[0]||'main.'+(EXT[language]||'txt');$('#detect').textContent='✓ '+LABELS[language];resetLiveInputUI();stop();hidePreview();updateWeb();renderInputPromptGuidance(language,code,estimatedInputCount(language,code));showSidePanel('consolePanel');status('✦ Detected '+LABELS[language]);$('#output').textContent='Detected '+LABELS[language]+'. Your code was not changed. Press Run & trace.'}
 async function health(){
   const el=$('#serverStatus');
   const state=await fetchBackendHealth(10000);
@@ -1407,10 +1570,12 @@ function openBrowser(){
   window.open(url,'_blank','noopener,noreferrer');
   setTimeout(()=>URL.revokeObjectURL(url),60000);
 }
+const dryViewer=window.TraceLabDryRun?.init({run:runProgram,stopFlow:stop})||{busy(){},reset(){},pause(){}};
 $('#run').addEventListener('click',()=>runProgram(false));
 $('#stopRun').addEventListener('click',cancelRun);
 $('#runRaw').addEventListener('click',()=>runProgram(false));
 $('#rawMode').addEventListener('change',()=>{
+  dryViewer.reset();
   const raw=$('#rawMode').checked;
   $('#rawPanel').hidden=!raw;
   $('#inputPanel').hidden=raw;
@@ -1438,6 +1603,7 @@ $('#language').addEventListener('change',()=>{
 });
 $('#sendInput').addEventListener('click',()=>{
   if(stdinStored&&!inputCollectionActive){
+    dryViewer.reset();
     const lang=$('#language').value,code=$('#code').value,count=estimatedInputCount(lang,code);
     startInputCollection(lang,code);
     return;
