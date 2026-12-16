@@ -13,7 +13,7 @@ const line = (plan,site,index,value) => plan.marker + site + ':' + index + ':' +
 test('both deployment directories have the same recorder and the editor loads it', () => {
   assert.equal(read('dry-run.js')===read('public/dry-run.js'),true);
   assert.match(html, /<script src="\.\/dry-run\.js\?v=\d+"><\/script>/);
-  assert.equal(dry.supported('javascript'),false);
+  assert.equal(dry.supported('javascript'),true);
   assert.equal(dry.supported('python'),true);
 });
 
@@ -100,7 +100,7 @@ test('unsupported and incomplete sources give guidance instead of invented value
   assert.match(prepare('java','class X {}').error,/main function/);
   assert.match(prepare('cpp','int main(){ int x = 1;').error,/Close/);
   assert.ok(prepare('c',' '.repeat(18001)).error);
-  assert.ok(prepare('html','<h1>ok</h1>').error);
+  assert.ok(prepare('unsupported','sample').error);
 });
 
 test('a read or swap that changes its own index never re-reads an ambiguous element', () => {
@@ -116,4 +116,129 @@ test('a read or swap that changes its own index never re-reads an ambiguous elem
   }
   const stable=prepare('c','int main(){int a[3];int i=0;int b;scanf("%d%d",&b,&a[i]);}');
   assert.deepEqual(stable.sites.map(s=>s.name),['i','b','a']);
+});
+
+const {example,examples,inputs,hosted}=require('../scripts/check-dry-runs.cjs');
+
+test('each of the 16 editor samples has the right kind of dry run', () => {
+  assert.equal(Object.keys(examples).length,16);
+  for(const lang of Object.keys(examples)){
+    const source=example(lang);
+    assert.equal(dry.supported(lang),true,lang);
+    const plan=prepare(lang,source);
+    assert.equal(plan.error,undefined,lang);
+    if(['html','css','kotlin'].includes(lang)){
+      assert.equal(plan.mode,'source');
+      const data=dry.sourceSteps(lang,source,mask);
+      assert.ok(data.frames.length>=2,lang);
+      assert.ok(data.frames.every(f=>f.note&&f.scope==='source'&&f.line>0));
+    }else if(lang==='sql'){
+      assert.equal(plan.mode,'rows');
+      assert.equal(plan.code,source);
+    }else if(lang!=='python'){
+      assert.ok(plan.sites?.length>=3,lang);
+      assert.ok(plan.sites.some(s=>s.loop),lang);
+      assert.ok(plan.sites.some(s=>s.name.replace(/^\$/,'')==='total'),lang);
+    }
+  }
+});
+
+test('all hosted input cases produce a plan without changing stdin expressions', () => {
+  for(const lang of hosted){
+    const source=inputs[lang], plan=prepare(lang,source);
+    assert.equal(plan.error,undefined,lang);
+    assert.ok(!plan.sourceOnly,lang);
+    if(lang!=='sql')assert.ok(plan.sites?.some(s=>/^\$?total$/.test(s.name)),lang);
+    const reads=/scanf|cin>>|\.nextInt|readLine|fgets|fmt\.Scan|\.gets|<STDIN>|readFileSync/g;
+    assert.deepEqual(plan.code.match(reads),source.match(reads),lang);
+  }
+});
+
+async function runJs(source,values=[]){
+  const plan=prepare('javascript',source);
+  const runner=vm.runInNewContext('('+html.slice(html.indexOf('async function executeLocal('),html.indexOf('function startSandbox('))+')',{self:{},console:{}});
+  const result=await new Promise(resolve=>runner({lang:'javascript',code:plan.code,values,record:plan.token},resolve));
+  assert.equal(result.ok,true,result.output);
+  return {output:result.output,...dry.decode(plan,result.recording)};
+}
+
+test('browser JavaScript records actual loop values without polluting output',async()=>{
+  const result=await runJs(example('javascript'));
+  assert.equal(result.output,'22\n');
+  assert.equal(result.frames.length,12);
+  assert.equal(result.frames.at(-1).values.total,'22');
+  assert.deepEqual(result.frames.at(-1).values.numbers,['5','3','8','4','2']);
+  assert.equal(result.stderr,'');
+});
+
+test('JavaScript preserves side effects and simultaneous swap assignments',async()=>{
+  const result=await runJs('let a=5,b=4;[a,b]=[b,a];let v=[0,0];let i=0;v[i++]=a;console.log(a,b,i,v[0]);');
+  assert.equal(result.output,'4 5 1 4\n');
+  assert.deepEqual(result.frames[1].values,{a:'4',b:'5'});
+  assert.deepEqual(result.frames.at(-1).values.v,['4','0']);
+  assert.equal(result.frames.at(-1).values.i,'1');
+});
+
+test('SQL shows real output lines and distinguishes successful empty results',()=>{
+  const src='-- SELECT ignored\nSELECT 1 UNION ALL SELECT 2;';
+  const rows=dry.sqlRows(src,'1\n2\n',mask);
+  assert.deepEqual(rows.frames.map(f=>f.values.Result),['1','2']);
+  assert.equal(dry.sqlRows('CREATE TABLE a(i);','',mask).frames[0].values.Result,'No output');
+});
+
+test('HTML and CSS replay ignores comments and avoids executing page code',()=>{
+  const a=dry.sourceSteps('html','<!-- <input> -->\n<h1>Hello</h1>',mask);
+  assert.deepEqual(a.frames.map(f=>f.values.Element),['<h1>']);
+  assert.equal(a.frames[0].line,2);
+  const b=dry.sourceSteps('css','/* body {} */\n.title { color: red; }',mask);
+  assert.equal(b.frames[0].values.Selector,'.title');
+  assert.equal(b.frames[0].line,2);
+});
+
+test('invalid or unavailable script probes never leak tagged records into console output',()=>{
+  const plan=prepare('ruby','a = 1\nputs a');
+  const data=dry.decode(plan,'warning\n'+line(plan,0,-3,'[1,2]')+'done\n');
+  assert.deepEqual(data.frames[0].values.a,['1','2']);
+  assert.equal(data.stderr,'warning\ndone\n');
+  assert.equal(prepare('ruby','puts "hello"').sourceOnly,true);
+});
+
+test('TypeScript probes preserve typed arithmetic after stripping types', {skip:!require('node:module').stripTypeScriptTypes},()=>{
+  const plan=prepare('typescript',example('typescript'));
+  const probe=require('node:module').stripTypeScriptTypes(plan.code);
+  let stderr='',output='';
+  vm.runInNewContext(probe,{console:{error:s=>{stderr+=s+'\n';},log:s=>{output+=s;}}});
+  const data=dry.decode(plan,stderr);
+  assert.equal(output,'22');
+  assert.equal(data.frames.length,12);
+  assert.equal(data.frames.at(-1).values.total,'22');
+});
+
+test('each playback foreground remains legible against its background',()=>{
+  const luminance=hex=>hex.slice(1).match(/../g).map(part=>parseInt(part,16)/255)
+    .map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4)
+    .reduce((sum,n,i)=>sum+n*[.2126,.7152,.0722][i],0);
+  for(const [ink,bg] of [['#eff3ff','#0f172a'],['#72f0c5','#233f64'],['#b0bdd6','#162239'],['#101831','#accaff']]){
+    assert.ok(html.includes(ink)&&html.includes(bg));
+    const pair=[luminance(ink),luminance(bg)].sort((a,b)=>a-b);
+    assert.ok((pair[1]+.05)/(pair[0]+.05)>=4.5);
+  }
+});
+
+test('provider outages show source steps without claiming a successful recording',async()=>{
+  const output={textContent:''};
+  let shown, statusText;
+  const context={
+    window:{TraceLabDryRun:dry},stripCodeStringsAndComments:mask,
+    dryViewer:{message(){},show(data){shown=data;}},
+    $:()=>output,hidePreview(){},status(t){statusText=t;},
+    remote:async()=>({ok:false,unavailable:true})
+  };
+  vm.runInNewContext(html.slice(html.indexOf('async function recordDryRun('),html.indexOf('async function runProgram(')),context);
+  await context.recordDryRun('swift',example('swift'),'Swift',[],null,()=>true);
+  assert.equal(shown.mode,'source');
+  assert.equal(shown.unavailable,true);
+  assert.ok(shown.frames.every(f=>f.scope==='source'));
+  assert.match(statusText,/compiler unavailable/i);
+  assert.match(output.textContent,/No runtime values/);
 });

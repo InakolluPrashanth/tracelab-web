@@ -44,6 +44,13 @@ global.fetch = async (url, options = {}) => {
     if (compileRequest.code === 'offline-container' && compileRequests.at(-2)?.code !== 'offline-container') {
       return jsonResponse({status:'1',compiler_error:'Error: OCI runtime error: crun: clone: Resource temporarily unavailable'});
     }
+    if (compileRequest.code === 'cannot-spawn') {
+      return jsonResponse({status:'1',program_error:'ERROR (catatonit:1): failed to fork child: Resource temporarily unavailable\nERROR (catatonit:1): failed to spawn pid1: Resource temporarily unavailable\n'});
+    }
+    if (compileRequest.code.startsWith('runtime-126')) {
+      return jsonResponse({status:'126',program_error:'Error: OCI runtime error: crun: clone: Resource temporarily unavailable\n',
+        program_output:compileRequest.code==='runtime-126-output'?'program started':''});
+    }
     if (compileRequest.code === 'exit-seven') return jsonResponse({status:'7'});
     if (compileRequest.code === 'signal-test') return jsonResponse({signal:'Segmentation fault',program_output:'begin\n'});
     if (compileRequest.code === 'broken-json') return jsonResponse({message:'missing result'});
@@ -396,4 +403,17 @@ test('rejects invalid input types before contacting the provider', async () => {
     assert.equal(result.response.status, 400);
   }
   assert.equal(compileRequests.length, count);
+});
+
+test('reports a failed runner on program stderr and preserves real program failures',async()=>{
+  const start=compileRequests.length;
+  const busy=await request('/api/execute',{language:'typescript',code:'runtime-126'});
+  assert.equal(busy.data.errorCode,'provider_runner_unavailable');
+  assert.equal(compileRequests.length-start,2);
+  const actual=await request('/api/execute',{language:'typescript',code:'runtime-126-output'});
+  assert.equal(actual.data.exitCode,126);
+  assert.equal(actual.data.stdout,'program started');
+  assert.equal(compileRequests.length-start,3);
+  const spawn=await request('/api/execute',{language:'go',code:'cannot-spawn'});
+  assert.equal(spawn.data.errorCode,'provider_runner_unavailable');
 });
