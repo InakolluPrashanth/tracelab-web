@@ -31,7 +31,7 @@ function makeHarness(remote) {
   };
   const context = {
     $, elements, currentKind: 'generic', LABELS: { c: 'C' },
-    clearTimeout, setTimeout: () => 0, traceRefresh: null, AbortController, stdinStored: false, inputCollectionActive: false, inputPromptSteps: [],
+    clearTimeout, setTimeout: () => 0, traceRefresh: null, dryViewer:{busy(){},reset(){},pause(){}}, AbortController, stdinStored: false, inputCollectionActive: false, inputPromptSteps: [],
     WANDBOX_RUNTIMES: { c: 'C' },
     showSidePanel() {}, stop() {}, buildTrace: () => [], setFlow() {}, render() {},
     explainLogic() {}, mismatch: () => null,
@@ -129,4 +129,44 @@ test('linear search keeps the user’s order and long lists skip quadratic traci
   const steps=context.dsaTrace('int a[]={9,3,7}; int target=9;', 'linear');
   assert.match(steps.at(-1).note,/index 0/);
   assert.equal(context.dsaTrace('a=[' + Array(120).fill('4').join(',') + ']', 'bubble'),null);
+});
+
+test('guided input waits for all answers, records once and clears the replay on edit', async () => {
+  let runs = 0;
+  const {context, elements} = makeHarness(async () => {
+    runs++;
+    return {ok: true, output: 'ordinary run'};
+  });
+  const viewer = context.dryViewer;
+  viewer.reset = () => { viewer.requested = false; viewer.result = null; };
+  viewer.message = text => { viewer.hint = text; };
+  const answers = ['5', '4'];
+  let calls = 0;
+  context.recordDryRun = async (lang, source, label, inputs, signal, current) => {
+    assert.equal(current(), true);
+    assert.equal(signal.aborted, false);
+    assert.equal(source, elements['#code'].value);
+    assert.equal(lang, 'c');
+    assert.deepEqual(inputs, answers);
+    calls++;
+    viewer.result = 'recorded';
+  };
+  context.prepareProgramInput = () => ({ok: false});
+  await context.runProgram(false, true);
+  assert.equal(viewer.requested, true);
+  assert.match(viewer.hint, /inputs/);
+  assert.equal(calls, 0);
+  assert.equal(elements['#run'].disabled, false);
+  context.prepareProgramInput = () => ({ok: true, values: answers});
+  await context.runProgram(true, viewer.requested);
+  assert.equal(viewer.result, 'recorded');
+  assert.equal(viewer.requested, false);
+  assert.equal(runs, 0);
+  elements['#code'].value = 'int main(){int n=7;return 0;}';
+  context.sourceChanged();
+  assert.equal(viewer.result, null);
+  await context.runProgram();
+  assert.equal(calls, 1);
+  assert.equal(runs, 1);
+  assert.equal(elements['#output'].textContent, 'ordinary run');
 });
