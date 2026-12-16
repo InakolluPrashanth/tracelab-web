@@ -171,6 +171,10 @@ async function listWandboxCompilers(language) {
 }
 
 function isWandboxRunnerUnavailable(data) {
+  // Some providers report a container launch failure on program stderr.
+  // Only recognize the exact startup message with exit 126 and no stdout.
+  if (String(data?.status) === '126' && !data.program_output && !data.signal &&
+      /^(?:Error:\s*)?OCI runtime error:\s*(?:crun|runc):\s*clone:\s*Resource temporarily unavailable\.?$/i.test(String(data.program_error || '').trim())) return true;
   const diagnostic = [data?.compiler_message, data?.compiler_output, data?.compiler_error]
     .filter(Boolean).join('\n');
   if (data?.program_output || data?.program_error || data?.program_message) return false;
@@ -221,8 +225,11 @@ async function executeOnWandbox(language, code, stdin) {
   if (language === 'java') code = normalizeJavaEntryClass(code);
   const compilers = await listWandboxCompilers(language);
   const candidates = compilers.slice(0, 2);
+  // Allow one more attempt when the only available runner failed to start.
+  if (candidates.length === 1) candidates.push(candidates[0]);
   let lastResult;
   for (const compiler of candidates) {
+    if (lastResult && compiler === candidates[0]) await new Promise(resolve => setTimeout(resolve, 500));
     lastResult = await compileWithWandbox(compiler, code, stdin);
     if (!isWandboxRunnerUnavailable(lastResult.data)) return lastResult;
   }
