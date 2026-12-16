@@ -44,6 +44,9 @@ global.fetch = async (url, options = {}) => {
     if (compileRequest.code === 'offline-container' && compileRequests.at(-2)?.code !== 'offline-container') {
       return jsonResponse({status:'1',compiler_error:'Error: OCI runtime error: crun: clone: Resource temporarily unavailable'});
     }
+    if (compileRequest.code === 'cannot-spawn') {
+      return jsonResponse({status:'1',program_error:'ERROR (catatonit:1): failed to fork child: Resource temporarily unavailable\nERROR (catatonit:1): failed to spawn pid1: Resource temporarily unavailable\n'});
+    }
     if (compileRequest.code.startsWith('runtime-126')) {
       return jsonResponse({status:'126',program_error:'Error: OCI runtime error: crun: clone: Resource temporarily unavailable\n',
         program_output:compileRequest.code==='runtime-126-output'?'program started':''});
@@ -411,4 +414,6 @@ test('reports a failed runner on program stderr and preserves real program failu
   assert.equal(actual.data.exitCode,126);
   assert.equal(actual.data.stdout,'program started');
   assert.equal(compileRequests.length-start,3);
+  const spawn=await request('/api/execute',{language:'go',code:'cannot-spawn'});
+  assert.equal(spawn.data.errorCode,'provider_runner_unavailable');
 });

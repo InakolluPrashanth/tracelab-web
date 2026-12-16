@@ -176,6 +176,7 @@ test('JavaScript preserves side effects and simultaneous swap assignments',async
   assert.equal(result.output,'4 5 1 4\n');
   assert.deepEqual(result.frames[1].values,{a:'4',b:'5'});
   assert.deepEqual(result.frames.at(-1).values.v,['4','0']);
+  assert.equal(result.frames.at(-1).values.i,'1');
 });
 
 test('SQL shows real output lines and distinguishes successful empty results',()=>{
@@ -200,4 +201,44 @@ test('invalid or unavailable script probes never leak tagged records into consol
   assert.deepEqual(data.frames[0].values.a,['1','2']);
   assert.equal(data.stderr,'warning\ndone\n');
   assert.equal(prepare('ruby','puts "hello"').sourceOnly,true);
+});
+
+test('TypeScript probes preserve typed arithmetic after stripping types', {skip:!require('node:module').stripTypeScriptTypes},()=>{
+  const plan=prepare('typescript',example('typescript'));
+  const probe=require('node:module').stripTypeScriptTypes(plan.code);
+  let stderr='',output='';
+  vm.runInNewContext(probe,{console:{error:s=>{stderr+=s+'\n';},log:s=>{output+=s;}}});
+  const data=dry.decode(plan,stderr);
+  assert.equal(output,'22');
+  assert.equal(data.frames.length,12);
+  assert.equal(data.frames.at(-1).values.total,'22');
+});
+
+test('each playback foreground remains legible against its background',()=>{
+  const luminance=hex=>hex.slice(1).match(/../g).map(part=>parseInt(part,16)/255)
+    .map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4)
+    .reduce((sum,n,i)=>sum+n*[.2126,.7152,.0722][i],0);
+  for(const [ink,bg] of [['#eff3ff','#0f172a'],['#72f0c5','#233f64'],['#b0bdd6','#162239'],['#101831','#accaff']]){
+    assert.ok(html.includes(ink)&&html.includes(bg));
+    const pair=[luminance(ink),luminance(bg)].sort((a,b)=>a-b);
+    assert.ok((pair[1]+.05)/(pair[0]+.05)>=4.5);
+  }
+});
+
+test('provider outages show source steps without claiming a successful recording',async()=>{
+  const output={textContent:''};
+  let shown, statusText;
+  const context={
+    window:{TraceLabDryRun:dry},stripCodeStringsAndComments:mask,
+    dryViewer:{message(){},show(data){shown=data;}},
+    $:()=>output,hidePreview(){},status(t){statusText=t;},
+    remote:async()=>({ok:false,unavailable:true})
+  };
+  vm.runInNewContext(html.slice(html.indexOf('async function recordDryRun('),html.indexOf('async function runProgram(')),context);
+  await context.recordDryRun('swift',example('swift'),'Swift',[],null,()=>true);
+  assert.equal(shown.mode,'source');
+  assert.equal(shown.unavailable,true);
+  assert.ok(shown.frames.every(f=>f.scope==='source'));
+  assert.match(statusText,/compiler unavailable/i);
+  assert.match(output.textContent,/No runtime values/);
 });

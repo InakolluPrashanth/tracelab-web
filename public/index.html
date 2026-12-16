@@ -354,7 +354,7 @@ function sourceChanged(){
 }
 function stop(){if(timer){clearInterval(timer);timer=null}$('#play').textContent='▶ Play flow';$('#play').classList.remove('playing')}
 function loadSample(){const c=codes[$('#language').value];if(!c)return;$('#file').textContent=c[0];$('#code').value=c[1].join('\n');lineCount()}
-function updateWeb(){const l=$('#language').value;const web=['html','css','javascript'].includes(l);$('#openBrowser').style.display=web?'inline-flex':'none';if(!['html','css'].includes(l))hidePreview();const text={html:'HTML renders in your browser',css:'CSS renders in your browser',javascript:'JavaScript runs locally in your browser',python:'Python runs locally in your browser',kotlin:'Kotlin supports walkthroughs only'}[l]||'Live server execution via TraceLab backend';$('#modeStatus').textContent=text}
+function updateWeb(){const l=$('#language').value;const web=['html','css','javascript'].includes(l);$('#openBrowser').style.display=web?'inline-flex':'none';hidePreview();const text={html:'HTML renders in your browser',css:'CSS renders in your browser',javascript:'JavaScript runs locally in your browser',python:'Python runs locally in your browser',kotlin:'Kotlin supports walkthroughs only'}[l]||'Live server execution via TraceLab backend';$('#modeStatus').textContent=text}
 function showSidePanel(panelId){document.querySelectorAll('.ide-tab').forEach(tab=>{const active=tab.dataset.panel===panelId;tab.classList.toggle('active',active);tab.setAttribute('aria-selected',String(active))});document.querySelectorAll('.side-panel').forEach(panel=>panel.classList.toggle('active',panel.id===panelId))}
 function setInputTabAttention(active){const tab=document.querySelector('.ide-tab[data-panel="ioPanel"]');if(!tab)return;tab.classList.toggle('needs-input',active);if(active)tab.setAttribute('aria-label','I/O tab. Input needed. Type a value and press Enter.');else tab.removeAttribute('aria-label')}
 async function submitFeedback(event){event.preventDefault();const statusEl=$('#feedbackStatus'),button=$('.feedback-submit'),message=$('#feedbackMessage').value.trim();statusEl.classList.remove('error');statusEl.textContent='Sending…';button.disabled=true;try{const response=await fetch(TRACE_BACKEND+'/api/feedback',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({category:$('#feedbackCategory').value,rating:$('#feedbackRating').value?Number($('#feedbackRating').value):null,message})});const data=await response.json().catch(()=>({}));if(!response.ok||!data.ok)throw new Error(data.error||'Feedback could not be sent. Try again shortly.');statusEl.textContent=data.message;$('#feedbackForm').reset()}catch(error){statusEl.textContent=error.message;statusEl.classList.add('error')}finally{button.disabled=false}}
@@ -1422,7 +1422,8 @@ async function recordDryRun(lang,code,label,values,signal,isCurrent){
   };
   try{
     const plan=api.prepare(lang,code,stripCodeStringsAndComments);
-    if(plan.error){fail(plan.error);return;}
+    if(plan.error?.startsWith('No supported changes')){plan.code=code;plan.sourceOnly=true;}
+    else if(plan.error){fail(plan.error);return;}
     hidePreview();
     if(plan.mode==='source'){
       if(lang!=='kotlin')renderPreview(lang,code);

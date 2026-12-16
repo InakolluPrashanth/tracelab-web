@@ -171,10 +171,14 @@ async function listWandboxCompilers(language) {
 }
 
 function isWandboxRunnerUnavailable(data) {
-  // Some providers report a container launch failure on program stderr.
-  // Only recognize the exact startup message with exit 126 and no stdout.
-  if (String(data?.status) === '126' && !data.program_output && !data.signal &&
-      /^(?:Error:\s*)?OCI runtime error:\s*(?:crun|runc):\s*clone:\s*Resource temporarily unavailable\.?$/i.test(String(data.program_error || '').trim())) return true;
+  // Match only the provider's entire startup diagnostic. Do not retry an
+  // ordinary exit or a process that already produced output.
+  const stderr = String(data?.program_error || '').trim();
+  const cloneFailed = String(data?.status) === '126' &&
+    /^(?:Error:\s*)?OCI runtime error:\s*(?:crun|runc):\s*clone:\s*Resource temporarily unavailable\.?$/i.test(stderr);
+  const spawnFailed = String(data?.status) === '1' &&
+    /^ERROR \(catatonit:\d+\): failed to fork child: Resource temporarily unavailable\r?\nERROR \(catatonit:\d+\): failed to spawn pid1: Resource temporarily unavailable$/i.test(stderr);
+  if (!data?.program_output && !data?.signal && (cloneFailed || spawnFailed)) return true;
   const diagnostic = [data?.compiler_message, data?.compiler_output, data?.compiler_error]
     .filter(Boolean).join('\n');
   if (data?.program_output || data?.program_error || data?.program_message) return false;
