@@ -372,7 +372,7 @@ html[data-theme] #dryHistory tr[aria-current=true] td:first-child{box-shadow:ins
 <section class="capabilities" id="capabilities"><div class="section-head"><h2>What actually runs</h2><p>Browser languages execute locally; hosted languages use the TraceLab backend.</p></div><div class="cap-grid"><div class="cap-card"><span class="badge">Live</span><h3>Python</h3><p>Runs in the browser with Pyodide.</p></div><div class="cap-card"><span class="badge">Live</span><h3>JavaScript</h3><p>Runs in a sandboxed browser frame.</p></div><div class="cap-card"><span class="badge">Live</span><h3>HTML &amp; CSS</h3><p>Rendered in the live preview.</p></div><div class="cap-card"><span class="badge">Hosted</span><h3>11 runtimes</h3><p>TypeScript, C, C++, Java, Go, Swift, Ruby, PHP, Perl, Bash and SQL run through TraceLab. Kotlin walkthroughs work, but Wandbox currently has no Kotlin compiler.</p></div></div></section>
 <section class="faq" id="faq"><div class="section-head"><h2>Frequently asked</h2></div><div class="faq-grid"><div class="faq-item"><h3>What can a dry run show?</h3><p>Dry run records supported changes in 12 programming languages. For C, C++ and Java, it follows common operations in main. SQL shows query results. HTML and CSS pair source steps with a preview. Kotlin supports source steps only. Pointers, function calls and complex expressions may be skipped. Use Run &amp; trace to check the original program.</p></div><div class="faq-item"><h3>Will every possible algorithm be understood perfectly?</h3><p>Not yet. The frontend provides a broad source-driven trace and recognizes common DSA patterns; exact runtime tracing for every language requires backend instrumentation.</p></div><div class="faq-item"><h3>Where does hosted code run?</h3><p>Hosted languages are sent to the TraceLab execution backend when you press Run.</p></div><div class="faq-item"><h3>Can I keep updating the public site?</h3><p>Yes. Replace and redeploy the HTML whenever you fix bugs or add features.</p></div></div></section>
 <footer class="site-footer"><div class="foot-top"><div class="brand"><div class="mark">&gt;_</div>TraceLab</div><nav class="foot-links"><a href="#playground">Playground</a><a href="#how-it-works">How it works</a><a href="#capabilities">What runs live</a><a href="#faq">FAQ</a></nav></div><p class="foot-note">TraceLab traces source structure across 16 languages and executes 15 runtimes live. © <span id="year"></span> · Built for people learning to read code.</p></footer>
-<script src="./dry-run.js?v=2"></script>
+<script src="./dry-run.js?v=3"></script>
 <script>
 const TRACE_BACKEND=(location.hostname==='127.0.0.1'||location.hostname==='localhost')?location.origin:'https://tracelab-free.onrender.com';
 const EXECUTE_URL=TRACE_BACKEND+'/api/execute';
@@ -399,7 +399,7 @@ swift:['main.swift',['let numbers = [5,3,8,4,2]','var total = 0','for number in 
 ruby:['main.rb',['numbers = [5,3,8,4,2]','total = 0','numbers.each do |number|','  total += number','end','puts total']],
 php:['main.php',['<?php','$numbers = [5,3,8,4,2];','$total = 0;','foreach ($numbers as $number) {','$total += $number;','}','echo $total, PHP_EOL;']],
 perl:['main.pl',['my @numbers = (5,3,8,4,2);','my $total = 0;','for my $number (@numbers) {','$total += $number;','}','print "$total\\n";']],
-bash:['main.sh',['total=0','for number in 5 3 8 4 2; do','  total=$((total + number))','done','echo "$total"']],
+bash:['main.sh',['numbers=(5 3 8 4 2)','total=0','for number in "${numbers[@]}"; do','  total=$((total + number))','done','echo "$total"']],
 sql:['main.sql',['SELECT 5 + 3 + 8 + 4 + 2 AS total;']]
 };
 const LANGUAGE_CATALOG=[
@@ -718,9 +718,14 @@ function findArrayInputLoop(lang,source){
     {kind:'python',re:/\bfor\s+(\$?[A-Za-z_]\w*)\s+in\s+range\s*\(\s*(\$?[A-Za-z_]\w*|\d+)\s*\)\s*:/g},
     {kind:'kotlin',re:/\bfor\s*\(\s*(\$?[A-Za-z_]\w*)\s+in\s+0\s+(until|\.\.)\s*(\$?[A-Za-z_]\w*|\d+)\s*\)\s*/g},
     {kind:'swift',re:/\bfor\s+(\$?[A-Za-z_]\w*)\s+in\s+0\s*(\.\.<|\.\.\.)\s*(\$?[A-Za-z_]\w*|\d+)\s*/g},
-    {kind:'rubyTimes',re:/\b(\$?[A-Za-z_]\w*|\d+)\s*\.\s*times\s+do\s*\|\s*(\$?[A-Za-z_]\w*)\s*\|/g},
+    {kind:'rubyTimes',re:/\b(\$?[A-Za-z_]\w*|\d+)\s*\.\s*times\s+do\b(?:\s*\|\s*(\$?[A-Za-z_]\w*)\s*\|)?/g},
     {kind:'rubyRange',re:/\bfor\s+(\$?[A-Za-z_]\w*)\s+in\s+0\s*(\.\.\.|\.\.)\s*(\$?[A-Za-z_]\w*|\d+)\s+do\b/g}
   ];
+  if(lang==='perl')headers.push({kind:'perlRange',re:/\b(?:for|foreach)\s+(?:my\s+)?\$(\w+)\s*\(\s*(\d+)\s*\.\.\s*(\d+)\s*\)\s*/g});
+  if(lang==='bash'){
+    headers.push({kind:'bashRange',re:/\bfor\s+(\w+)\s+in\s+\{(\d+)\.\.(\d+)\}\s*;?\s*do\b/g});
+    headers.push({kind:'bashList',re:/\bfor\s+(\w+)\s+in\s+(\d+(?:[ \t]+\d+)*)\s*;?\s*do\b/g});
+  }
   const candidates=[];
   const normalizeName=value=>String(value||'').replace(/^\$/,'');
   for(const spec of headers){
@@ -732,20 +737,32 @@ function findArrayInputLoop(lang,source){
         const bound=new RegExp('\\$?'+indexName+'\\s*(<=|<)\\s*\\$?([A-Za-z_]\\w*|\\d+)\\b').exec(condition);
         if(!bound)continue;
         sizeName=normalizeName(bound[2]);inclusive=bound[1]==='<=';
+      }else if(spec.kind==='perlRange'||spec.kind==='bashRange'){
+        indexName=match[1];startAt=Number(match[2]);sizeName=match[3];inclusive=true;
+        if(Number(sizeName)<startAt)continue;
+      }else if(spec.kind==='bashList'){
+        const indexes=match[2].trim().split(/\s+/).map(Number);
+        startAt=indexes[0];
+        if(!indexes.every((v,i)=>v===startAt+i))continue;
+        indexName=match[1];sizeName=String(startAt+indexes.length);
       }else if(spec.kind==='python'){
         indexName=normalizeName(match[1]);sizeName=normalizeName(match[2]);
       }else if(spec.kind==='kotlin'||spec.kind==='swift'||spec.kind==='rubyRange'){
-        indexName=normalizeName(match[1]);inclusive=match[2]==='..'||match[2]==='...';sizeName=normalizeName(match[3]);
+        indexName=normalizeName(match[1]);inclusive=spec.kind==='swift'?match[2]==='...':match[2]==='..';sizeName=normalizeName(match[3]);
         if(spec.kind==='kotlin'&&match[2]==='until')inclusive=false;
         if(spec.kind==='swift'&&match[2]==='..<')inclusive=false;
       }else if(spec.kind==='rubyTimes'){
         sizeName=normalizeName(match[1]);indexName=normalizeName(match[2]);
       }
-      const bodyKind=spec.kind==='rubyTimes'||spec.kind==='rubyRange'?'ruby':spec.kind;
+      const bodyKind=spec.kind.startsWith('ruby')?'ruby':spec.kind.startsWith('bash')?'bash':spec.kind;
       const bodyRange=loopBodyRange(source,match,bodyKind);
       const indexed=new RegExp('([A-Za-z_$][\\w$]*)\\s*\\[\\s*[^\\]]*\\b'+indexName+'\\b[^\\]]*\\]');
-      const appended=/([A-Za-z_$][\w$]*)\s*\.\s*(?:append|push|add)\s*\(/.exec(bodyRange.body);
-      const arrayMatch=indexed.exec(bodyRange.body);
+      const body=bodyRange.body;
+      const appended=/([A-Za-z_$][\w$]*)\s*\.\s*(?:append|push|add)\s*\(/.exec(body)
+        || lang==='ruby' && /\b(\w+)\s*<<\s*(?:\(?\s*)?(?:STDIN\.)?gets\b/.exec(body)
+        || lang==='php' && /(\$\w+)\s*\[\s*\]\s*=(?!=)/.exec(body)
+        || lang==='perl' && /\bpush\s+@(\w+)\s*,/.exec(body);
+      const arrayMatch=indexName&&indexed.exec(body);
       const reads=inputCount(lang,bodyRange.body);
       if(reads<=0||(!arrayMatch&&!appended))continue;
       const arrayName=normalizeName((arrayMatch||appended)[1]);
@@ -864,6 +881,7 @@ function arrayInputValueKind(lang,code,group){
   if(/\b(?:scanf|fscanf)\s*\([^)]*%[-+ #0-9.]*[fFeEgGaA]/i.test(body))return'number';
   if(/\b(?:scanf|fscanf)\s*\([^)]*%[-+ #0-9.]*c/i.test(body))return'character';
   if(/\b(?:scanf|fscanf)\s*\([^)]*%[-+ #0-9.]*s/i.test(body))return'text';
+  if(lang==='php'&&/\(\s*(?:int|integer)\s*\)/i.test(body))return'integer';
   if(/\b(?:int|parseInt|intval|toInt)\s*\(|\bto_i\b|\b(?:nextInt|nextLong|nextShort|nextByte)\s*\(/i.test(body))return'integer';
   if(/\b(?:float|parseFloat|Number|double|nextDouble|nextFloat)\s*\(/i.test(body))return'number';
   if(/\bmap\s*\(\s*int\b/i.test(body))return'integer';

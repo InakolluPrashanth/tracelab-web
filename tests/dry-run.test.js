@@ -242,3 +242,23 @@ test('provider outages show source steps without claiming a successful recording
   assert.match(statusText,/compiler unavailable/i);
   assert.match(output.textContent,/No runtime values/);
 });
+
+test('Bash records the entire literal and indexed reads, without probing temporary assignments',()=>{
+  const plan=prepare('bash','numbers=(5 3 8 4 2)\nread -r numbers[i]\nnumbers+=(6 7)\nother=42 echo hello');
+  assert.deepEqual(plan.sites.map(s=>s.name),['numbers','numbers','numbers']);
+  assert.equal(plan.code.split(' -6 "${numbers[@]:0:32}"').length,4);
+  const data=dry.decode(plan,line(plan,0,-6,'5\t3\t8\t4\t2\t')+line(plan,1,-6,'5\t-2\t8\t4\t2\t'));
+  assert.deepEqual(data.frames[0].values.numbers,['5','3','8','4','2']);
+  assert.deepEqual(data.frames[1].values.numbers,['5','-2','8','4','2']);
+});
+
+test('JavaScript records an indexed swap before the next array operation',async()=>{
+  const program='const a=[9,2,5];\n[a[0],a[1]]=[a[1],a[0]];\na.reverse();\nconsole.log(a.join(" "));';
+  const r=await runJs(program);
+  assert.equal(r.output,'5 9 2\n');
+  assert.deepEqual(r.frames.map(f=>f.values.a),[['9','2','5'],['2','9','5'],['5','9','2']]);
+  const typed=prepare('typescript',program.replace('const a=', 'const a: number[]='));
+  assert.deepEqual(typed.sites.map(s=>s.name),['a','a','a']);
+  const two=await runJs('let a=[1], b=[2];let i=0;[a[i],b[i]]=[b[i],a[i]];console.log(a[0],b[0]);');
+  assert.deepEqual(two.frames.at(-1).values,{a:['2'],b:['1'],i:'0'});
+});
