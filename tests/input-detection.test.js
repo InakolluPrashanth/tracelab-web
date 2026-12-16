@@ -405,3 +405,36 @@ test('resolves Java length, C capacity and the scalar after an array', () => {
   const java='int[] a = new int[3]; for(int i=0;i<a.length;i++){ a[i]=sc.nextInt(); }';
   assert.deepEqual(Array.from(context.buildInputPromptSteps('java',java)),['Enter a[0]','Enter a[1]','Enter a[2]']);
 });
+
+test('five array reads with appends, ranges or Bash indexes are collected separately',()=>{
+  const cases={
+    php:'<?php $a=[]; for ($i=0;$i<5;$i++){ $a[] = (int)fgets(STDIN); }',
+    ruby:'a = []\n5.times do\n  a << gets.to_i\nend',
+    perl:'my @a = ();\nfor my $i (0..4) { $a[$i] = int(<STDIN>); }',
+    bash:'a=()\nfor i in 0 1 2 3 4; do\n  read -r n\n  a[i]=$n\ndone'
+  };
+  for(const [lang,code] of Object.entries(cases)){
+    const values=['5','-2','0','5','3'];
+    const expected=values.map((_,i)=>'Enter a['+i+']');
+    for(let i=0;i<values.length;i++){
+      const prior=values.slice(0,i);
+      assert.deepEqual([...context.detectArrayInputPrompts(lang,code,prior)],expected,lang);
+      assert.equal(context.validateInteractiveAnswer(lang,code,values[i],prior),'',lang);
+      if(lang!=='bash')assert.match(context.validateInteractiveAnswer(lang,code,'x',prior),/integer/,lang);
+    }
+    assert.deepEqual([...context.formatCollectedInputValues(lang,code,values)],values,lang);
+  }
+});
+
+test('indexed prompts respect range endpoints and avoid guessing sparse or unrelated reads',()=>{
+  for(const [lang,code] of [
+    ['ruby','for i in 0...3 do\n a[i] = gets.to_i\nend'],
+    ['ruby','for i in 0..2 do\n a[i] = gets.to_i\nend'],
+    ['bash','for i in {0..2}; do read -r a[i]; done'],
+    ['perl','foreach my $i (0 .. 2) {push @a, int(<STDIN>);}']
+  ]){
+    assert.deepEqual([...context.detectArrayInputPrompts(lang,code,[])],['Enter a[0]','Enter a[1]','Enter a[2]'],lang);
+  }
+  assert.equal(context.detectArrayInputPrompts('bash','for i in 2 7 9; do read -r a[i]; done',[]).length,1);
+  assert.equal(context.detectArrayInputPrompts('ruby','5.times do\n puts gets\nend',[]).length,1);
+});

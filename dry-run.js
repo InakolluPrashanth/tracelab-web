@@ -447,13 +447,17 @@ _tracelab_record(${JSON.stringify(source)})
         if(go&&/^fmt\.(?:Scan|Scanln|Scanf)\s*\(/.test(text)){
           targets=[...text.matchAll(/&\s*(\w+)/g)].map(m=>m[1]);
         }else if(bash&&/^read\s+/.test(text)){
-          const read=/^read\s+(?:-r\s+)?(-a\s+)?(\w+(?:\s+\w+)*)$/.exec(text);
-          if(read){targets=read[2].split(/\s+/);if(read[1])arrays.add(targets[0]);}
+          const read=/^read\s+(?:-r\s+)?(-a\s+)?(\w+(?:\s+\w+)*)(?:\[(\$?\w+)\])?$/.exec(text);
+          if(read){
+            targets=read[2].split(/\s+/);
+            if(read[1])arrays.add(targets[0]);
+            if(read[3])arrays.add(targets.at(-1));
+          }
         }else if(bash&&/^\(\(\s*(\w+)\s*(?:[+*/%-]=|[+-]{2}|=)/.test(text)){
           targets=[/^\(\(\s*(\w+)/.exec(text)[1]];
         }else if(target){
           let name=target[1];
-          if(bash&&/^\w+\s*(?:=\s*\(|\[)/.test(text))arrays.add(name);
+          if(bash&&/^\w+\s*(?:\+?=\s*\(|\[)/.test(text))arrays.add(name);
           if(perl&&/^\$\w+\[/.test(assignment))name='@'+name.slice(1);
           targets=[name];
           const post=js&&/^\w+\[\s*([A-Za-z_]\w*)\s*(?:\+\+|--)\s*\]/.exec(assignment);
@@ -463,6 +467,15 @@ _tracelab_record(${JSON.stringify(source)})
               const more=/^(\w+)\s*(?::[^=]+)?=(?!=)/.exec(part);
               if(more)targets.push(more[1]);
             }
+          }
+        }else if(js&&/^\[/.test(assignment)){
+          // Observe each array once after destructuring, without evaluating
+          // the index or right-hand side a second time.
+          const close=closeAt(assignment,0,'[',']');
+          if(close>0&&/^\s*=(?!=|>)/.test(assignment.slice(close+1))){
+            const parts=commaList(assignment.slice(1,close));
+            const names=parts.map(p=>/^([A-Za-z_]\w*)\s*(?:\[\s*(?:\w+)\s*\])?$/.exec(p.trim())?.[1]);
+            if(names.every(Boolean))targets=[...new Set(names)];
           }
         }else if((js||php||swift||go||ruby||perl)&&/^[[(]?\s*[$@]?\w+(?:\s*,\s*[$@]?\w+)+\s*[\])]?\s*:?=(?!=)/.test(assignment)){
           targets=assignment.split('=')[0].match(/[$@]?\w+/g)||[];
@@ -475,7 +488,13 @@ _tracelab_record(${JSON.stringify(source)})
         }
         // Never split an unfinished expression across lines.
         if(delimiter==='\n'&&!/['"\x60]$/.test(original)&&/[=,.:+\-*/%&|?]$/.test(text)&&!/(?:\+\+|--)$/.test(text))targets=[];
-        if(bash&&/&&|\|\||\s[|>]|^\w+=\S+\s+\w+/.test(text))targets=[];
+        // Spaces separate elements inside a Bash array literal. Outside a
+        // literal, an assignment before a command is temporary, so skip it.
+        if(bash){
+          const literal=/^\w+\+?=\(/.exec(text);
+          const arrayLiteral=literal&&closeAt(text,literal[0].length-1,'(',')')===text.length-1;
+          if(/&&|\|\||\s[|>]/.test(text)||!arrayLiteral&&/^\w+=\S+\s+\w+/.test(text))targets=[];
+        }
       }
       if(!targets.length){if(/(^|[^=!<>])=(?!=|>)/.test(text))skipped=true;return;}
       const site={code:compact(original.replace(/^<\?php\s*/,'')+(delimiter===';'?';':'')),group:pos,line,loop};
